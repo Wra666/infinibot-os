@@ -31,7 +31,7 @@ If a request does not serve one of those results, ask once, then wait.
 | Antigravity A | Gemini on Universe’s machine | Implements assigned steps on PC A checkout; opens PRs to integration | Merge; invent secrets; touch the other PC’s live InfiniBot data |
 | Antigravity B | Gemini on janhavlas’s machine | Same rules on PC B checkout | Same forbidden list |
 
-**Default:** Prefer one agent owning one step end-to-end (implement → test → light-review → build log → PR). The other agent either takes a **different non-overlapping step**, or reviews the build log / PR. Do not both edit the same files in parallel.
+**Default:** Prefer one agent as builder/tester for a step through LOG READY + PR; **REV** always owns review. The other Antigravity instance either takes a **different non-overlapping step**, or runs as REV on the open PR. Do not both edit the same files in parallel.
 
 ---
 
@@ -119,8 +119,10 @@ git checkout -b ag/<who>-<topic>
 ## 5. Agent chain per step (results-shaped)
 
 ```
-builder → tester → light-reviewer → LOG READY → open PR → human merge
+builder → tester → LOG READY → open PR → REV (locked) → human merge
 ```
+
+REV is the **standard default agent for review** on this project. Do not use a random chat agent for review.
 
 ### builder
 - Smallest diff that completes the assigned step.
@@ -132,7 +134,9 @@ builder → tester → light-reviewer → LOG READY → open PR → human merge
 - Reports **exact commands** and **pass/fail counts**.
 - Tests use temp dirs / fixtures only — never live `~/.infinibot` config or real API keys.
 
-### light-reviewer (readonly)
+### REV / light-reviewer (readonly) — **default locked role**
+- **Every step that hits review is owned by REV**, not by the builder. Same locked role on both Antigravity instances.
+- Trigger: PR open + `LOG READY`, or task status For Review.
 - Reviews **only** `git diff origin/dev...HEAD`.
 - Checklist (yes/no + `file:line`):
   1. Required tests ran and **counts are in the build log**
@@ -142,7 +146,9 @@ builder → tester → light-reviewer → LOG READY → open PR → human merge
   5. New behaviour has a test (or an explicit documented skip)
   6. OS-specific tests are skip-gated off Windows/Linux as needed
 - Output exactly: `LIGHT REVIEW: PASS` or `LIGHT REVIEW: FIX` (max 8 fix items) into the build log.
-- **Never edits code.**
+- On **FIX**: send the list back to the builder; rebuild → retest → REV again. Do not skip REV to merge.
+- On **PASS**: leave for human merge to `dev` (never merge as REV).
+- **Never edits code.** Never merges.
 
 ### LOG READY
 - Write `docs/build-log/step-NN.md` (goal, files, tests + counts, light-review line, open issues).
@@ -211,7 +217,7 @@ Create if missing (same names as Ica method):
 ```text
 .cursor/agents/builder.md
 .cursor/agents/tester.md
-.cursor/agents/light-reviewer.md
+.cursor/agents/rev.md          # locked default reviewer (light-reviewer)
 .cursor/skills/log-ready/SKILL.md
 .cursor/skills/safe-test/SKILL.md
 AGENTS.md                 # points at this handoff + ritual + PR base = dev
@@ -221,7 +227,7 @@ docs/review/lessons.md    # growing “never again” list
 
 Paste a short pointer in `AGENTS.md`:
 
-> Dual-team Antigravity: follow `docs/antigravity-dual-team-handoff.md`. Integration = `dev`. Trunk = `main`. PR only to `dev`. Chain = builder → tester → light-reviewer → LOG READY.
+> Dual-team Antigravity: follow `docs/antigravity-dual-team-handoff.md`. Integration = `dev`. Trunk = `main`. PR only to `dev`. Chain = builder → tester → LOG READY → **REV** → human merge. REV is the locked default reviewer.
 
 ---
 
@@ -232,7 +238,8 @@ Paste a short pointer in `AGENTS.md`:
 - [ ] `dev` branch exists on the shared fork; agents PR only to `dev`
 - [ ] `main` protected (no agent push/merge)
 - [ ] Each PC: install + build + onboard + gateway once
-- [ ] Agent kit + `docs/build-log/` present in the fork
+- [ ] Agent kit + `docs/build-log/` + `.cursor/agents/rev.md` present in the fork
+- [ ] Both Antigravity instances load REV as the default reviewer for For Review work
 - [ ] First real step claimed by only one Antigravity instance
 - [ ] SSH between PCs works for humans (optional for agents)
 
@@ -255,9 +262,9 @@ Paste a short pointer in `AGENTS.md`:
 
 1. Shared push repo = `Wra666/infinibot-os`. Upstream = read-only.
 2. Integration = `dev`. Trunk = `main`. Agents PR only to `dev`. Never merge.
-3. Every task: fetch → checkout/pull `dev` → branch `ag/<who>-<topic>` → builder → tester → light-review `origin/dev...HEAD` → `docs/build-log/step-NN.md` → `LOG READY` → open PR to `dev`.
-4. Doubled team: claim steps; no overlapping file edits; two InfiniBot installs stay separate.
-5. Humans merge after build log + CI. Only humans merge `dev` → `main`.
+3. Every task: fetch → checkout/pull `dev` → branch `ag/<who>-<topic>` → builder → tester → `docs/build-log/step-NN.md` → `LOG READY` → open PR to `dev` → **REV** (`origin/dev...HEAD`) → PASS or FIX.
+4. Doubled team: claim steps; no overlapping file edits; two InfiniBot installs stay separate; REV is locked as the default reviewer on both machines.
+5. Humans merge after REV PASS + CI. Only humans merge `dev` → `main`.
 6. Secrets and live InfiniBot data dirs are off-limits to agents.
 
 ---
