@@ -21,6 +21,7 @@ import { OpenCodeBackend } from "./opencode.js";
 import { CodexCliBackend } from "./codex.js";
 import { GeminiCliBackend } from "./gemini.js";
 import { GrokCliBackend } from "./grok.js";
+import { AgyCliBackend } from "./agy.js";
 import type { CoderBackend, CoderBackendId } from "./types.js";
 
 // Module-level singletons — one per backend type.
@@ -39,7 +40,9 @@ function getOrCreate(id: CoderBackendId): CoderBackend {
             ? new GeminiCliBackend()
             : id === "grok"
               ? new GrokCliBackend()
-              : new ClaudeCodeBackend();
+              : id === "agy"
+                ? new AgyCliBackend()
+                : new ClaudeCodeBackend();
     _instances.set(id, inst);
   }
   return inst;

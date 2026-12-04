@@ -12,7 +12,7 @@ import type { GatewayBrowserClient } from "../gateway.js";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-type CoderBackendId = "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+type CoderBackendId = "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
 
 interface CoderCapabilities {
   supportsStreamJson?: boolean;
@@ -41,6 +41,7 @@ const BACKEND_DISPLAY_NAME: Record<CoderBackendId, string> = {
   codex: "Codex CLI",
   gemini: "Gemini CLI",
   grok: "Grok Build",
+  agy: "Antigravity CLI",
 };
 
 /** "grok 0.1.42" / "2.1.0 (Claude Code)" → the x.y.z part. */
@@ -103,6 +104,13 @@ let _state: {
       description: "xAI's Grok Build CLI. Runs grok-* models on your SuperGrok / X Premium+ sign-in or an xAI API key.",
       installed: false,
       installHint: "curl -fsSL https://x.ai/cli/install.sh | bash",
+    },
+    {
+      id: "agy",
+      displayName: "Antigravity CLI",
+      description: "Google's Antigravity CLI (`agy`). Runs Gemini 4 and Claude models on your Google AI Pro / Ultra subscription.",
+      installed: false,
+      installHint: "irm https://antigravity.google/cli/install.ps1 | iex",
     },
   ],
   error: null,

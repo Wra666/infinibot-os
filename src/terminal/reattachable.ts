@@ -73,7 +73,7 @@ export interface SpawnRunLite {
   agentId?: string;
   workdir?: string;
   label?: string;
-  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
   childSessionKey?: string;
   task?: string;
 }

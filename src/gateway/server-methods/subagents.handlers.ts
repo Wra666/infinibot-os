@@ -234,7 +234,7 @@ type SubagentStatusResult = {
    * the card with the provider's brand mark (claude / opencode / codex).
    * Mirrors SubagentRunRecord.coderBackend in src/agents/subagent-registry.ts.
    */
-  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
   /** When this run was spawned by `subagents.respawn`, the prior run's id. */
   respawnOfRunId?: string;
   /**

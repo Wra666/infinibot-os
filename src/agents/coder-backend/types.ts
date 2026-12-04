@@ -7,10 +7,10 @@
  * COORDINATION: opencode-swap — new file; no existing code modified here.
  */
 
-export type CoderBackendId = "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+export type CoderBackendId = "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
 
 /** Every coder backend, in picker order. Single source for enums and validators. */
-export const CODER_BACKEND_IDS = ["claude-code", "codex", "opencode", "gemini", "grok"] as const;
+export const CODER_BACKEND_IDS = ["claude-code", "codex", "opencode", "gemini", "grok", "agy"] as const;
 
 /** CLI binary each backend runs. */
 export function coderCliCommand(id: CoderBackendId): string {

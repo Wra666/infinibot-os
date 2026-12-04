@@ -43,7 +43,7 @@ export type LastActivity = {
    * Coder backend that produced this activity, when applicable.
    * "claude-code" | "opencode" | "codex" | "gemini" | "grok".
    */
-  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
 };
 
 export type SubagentProgressRecord = {
@@ -151,7 +151,7 @@ export function recordActivity(params: {
   sessionKey: string;
   kind: string;
   label: string;
-  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
 }): void {
   const record = params.runId
     ? (progressStore.get(params.runId) ?? findProgressBySessionKey(params.sessionKey))

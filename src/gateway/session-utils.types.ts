@@ -58,7 +58,7 @@ export type GatewaySessionRow = {
    * SessionEntry.coderBackend so the activity feed can pick the right
    * provider logo/accent without re-deriving from displayName strings.
    */
-  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
 };
 
 export type GatewayAgentRow = {

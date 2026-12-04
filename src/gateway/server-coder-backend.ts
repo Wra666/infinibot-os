@@ -42,6 +42,10 @@ import {
   registerInfinibotInGrok,
   isInfinibotRegisteredInGrok,
 } from "../agents/coder-backend/grok.js";
+import {
+  registerInfinibotInAgy,
+  isInfinibotRegisteredInAgy,
+} from "../agents/coder-backend/agy.js";
 import { resolveGatewayAuth } from "./auth.js";
 
 type GatewayAuthOpts = {
@@ -84,6 +88,8 @@ function mcpStatusForBackend(id: CoderBackendId): { registered: boolean; path: s
       return isInfinibotRegisteredInGemini();
     case "grok":
       return isInfinibotRegisteredInGrok();
+    case "agy":
+      return isInfinibotRegisteredInAgy();
     default:
       return { registered: false, path: "" };
   }
@@ -104,6 +110,8 @@ function installMcpForBackend(
       return registerInfinibotInGemini({ ...opts, force: opts.force });
     case "grok":
       return registerInfinibotInGrok({ ...opts, force: opts.force });
+    case "agy":
+      return registerInfinibotInAgy({ ...opts, force: opts.force });
     default:
       return { path: "", changed: false };
   }
@@ -183,6 +191,12 @@ export async function listAllBackends(): Promise<
       description:
         "xAI's Grok Build CLI. Runs grok-* models on your SuperGrok / X Premium+ sign-in or an xAI API key.",
       loginCommand: "grok login --device-auth",
+    },
+    {
+      id: "agy",
+      description:
+        "Google's Antigravity CLI (`agy`). Runs Gemini 4 and Claude models on your Google AI Pro / Ultra subscription.",
+      loginCommand: "agy",
     },
   ];
 

@@ -134,7 +134,7 @@ export type SubagentRunRecord = {
    * "codex". Set at registerSubagentRunForCoder time so survivors of a
    * restart still know which CLI to label/resume with.
    */
-  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
   /**
    * Per-attempt launch outcomes, recorded when an automatic backend fallback
    * was in play (default backend failed to start → retried with the fallback).
@@ -142,7 +142,7 @@ export type SubagentRunRecord = {
    * can show the full "tried X, fell back to Y" trail.
    */
   coderBackendAttempts?: Array<{
-    backend: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+    backend: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
     ok: boolean;
     error?: string;
     exitCode?: number | null;
@@ -151,7 +151,7 @@ export type SubagentRunRecord = {
    * When this run launched on a fallback backend, the backend that failed to
    * start first. Lets the UI label "fell back from <X>".
    */
-  fallbackFromBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+  fallbackFromBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
   /**
    * When this run was spawned by `subagents.respawn`, the runId of the
    * prior failed attempt it descends from. The UI shows a "Respawn of …"
@@ -2051,16 +2051,16 @@ export function registerSubagentRunForCoder(params: {
   timeoutMinutes?: number;
   requesterOrigin?: DeliveryContext;
   workdir?: string;
-  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
   /** Per-attempt launch trail when a backend fallback was involved. */
   coderBackendAttempts?: Array<{
-    backend: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+    backend: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
     ok: boolean;
     error?: string;
     exitCode?: number | null;
   }>;
   /** Backend that failed to start before this run fell back, if any. */
-  fallbackFromBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+  fallbackFromBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
   /** When this is a respawn, the runId of the failed run it descends from. */
   respawnOfRunId?: string;
   /**

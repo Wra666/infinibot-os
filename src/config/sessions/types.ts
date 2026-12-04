@@ -124,7 +124,7 @@ export type SessionEntry = {
    * spawn time so the activity feed can label/recolour the row with the
    * right provider logo without re-deriving it from displayName strings.
    */
-  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
   label?: string;
   /** Pinned to the top of chat sidebars (webchat view). */
   pinned?: boolean;

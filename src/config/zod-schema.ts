@@ -503,10 +503,10 @@ export const InfinibotSchema = z
             maxItemsPerPass: z.number().int().positive().optional(),
             timeoutMinutes: z.number().int().positive().optional(),
             fallbackBackend: z
-              .enum(["claude-code", "opencode", "codex", "gemini", "grok"])
+              .enum(["claude-code", "opencode", "codex", "gemini", "grok", "agy"])
               .optional(),
             defaultBackend: z
-              .enum(["claude-code", "opencode", "codex", "gemini", "grok"])
+              .enum(["claude-code", "opencode", "codex", "gemini", "grok", "agy"])
               .optional(),
           })
           .strict()
@@ -1140,6 +1140,7 @@ export const InfinibotSchema = z
             z.literal("codex"),
             z.literal("gemini"),
             z.literal("grok"),
+            z.literal("agy"),
           ])
           .optional(),
         models: z

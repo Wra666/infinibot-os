@@ -18,7 +18,7 @@
 import { html } from "lit";
 import type { TemplateResult } from "lit";
 
-export type CoderBackendId = "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+export type CoderBackendId = "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
 
 /**
  * Wider id used when surfacing CLI provenance on UI cards.
@@ -82,6 +82,8 @@ const geminiIcon = coderMonogramIcon("G");
 const grokIcon = coderMonogramIcon("GK");
 /** OpenCode keeps the house "OC" monogram it has always used. */
 const opencodeIcon = coderMonogramIcon("OC");
+/** Antigravity CLI (Google): "AG" monogram. */
+const agyIcon = coderMonogramIcon("AG");
 
 // ── Brand table ────────────────────────────────────────────────────────────
 
@@ -126,6 +128,14 @@ export const CODER_BACKEND_BRAND: Record<CoderBackendId, CoderBackendBrand> = {
     tone: "color-mix(in srgb, #f43f5e 10%, transparent)",
     icon: grokIcon,
   },
+  agy: {
+    id: "agy",
+    label: "Antigravity CLI",
+    shortLabel: "AGY",
+    accent: "#3b82f6", // cobalt blue
+    tone: "color-mix(in srgb, #3b82f6 10%, transparent)",
+    icon: agyIcon,
+  },
 };
 
 /** Generic fallback used when a row predates the coderBackend stamp. */
@@ -149,7 +159,7 @@ export const CODER_BACKEND_BRAND_UNKNOWN: CoderBackendBrand = {
 
 export function isCoderBackendId(x: unknown): x is CoderBackendId {
   return (
-    x === "claude-code" || x === "opencode" || x === "codex" || x === "gemini" || x === "grok"
+    x === "claude-code" || x === "opencode" || x === "codex" || x === "gemini" || x === "grok" || x === "agy"
   );
 }
 
@@ -171,6 +181,7 @@ export function getCoderBackendIcon(id: unknown): TemplateResult | null {
   if (id === "codex") return codexIcon;
   if (id === "gemini") return geminiIcon;
   if (id === "grok" || id === "grok-cli") return grokIcon;
+  if (id === "agy" || id === "agy-cli") return agyIcon;
   return null;
 }
 
@@ -181,6 +192,7 @@ export function getCoderBackendIconLabel(id: unknown): string {
   if (id === "codex") return "Codex CLI";
   if (id === "gemini") return "Gemini CLI";
   if (id === "grok" || id === "grok-cli") return "Grok Build";
+  if (id === "agy" || id === "agy-cli") return "Antigravity CLI";
   return "";
 }
 
@@ -190,4 +202,5 @@ export const ALL_CODER_BACKEND_IDS: CoderBackendId[] = [
   "codex",
   "gemini",
   "grok",
+  "agy",
 ];

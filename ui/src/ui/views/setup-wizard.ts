@@ -93,7 +93,7 @@ export interface WizardDiscoveredModel {
 export type ChannelId = "telegram" | "discord" | "whatsapp" | "web";
 export type NodeRole = "solo" | "satellite" | "master";
 // COORDINATION: opencode-swap
-export type CoderBackendChoice = "claude-code" | "opencode" | "codex" | "grok";
+export type CoderBackendChoice = "claude-code" | "opencode" | "codex" | "grok" | "agy";
 
 export interface SetupWizardState {
   step: WizardStep;
@@ -194,6 +194,7 @@ let coderMcpStatus: {
     opencode: { registered: false },
     codex: { registered: false },
     grok: { registered: false },
+    agy: { registered: false },
   },
 };
 
@@ -1553,6 +1554,12 @@ function renderCoderBackendPicker(s: SetupWizardState, host: AppViewState): Temp
       label: "Grok Build",
       desc: "xAI's Grok Build CLI. Runs grok-* models on your SuperGrok / X Premium+ sign-in — no API key needed.",
       req: "Install from Setup › Coders, then sign in with `grok login --device-auth`.",
+    },
+    {
+      id: "agy",
+      label: "Antigravity CLI",
+      desc: "Google's Antigravity CLI (agy). Runs Gemini models on your Google AI Pro/Ultra subscription — no API key needed.",
+      req: "Install Antigravity CLI (agy) and sign in with your Google account.",
     },
   ];
 

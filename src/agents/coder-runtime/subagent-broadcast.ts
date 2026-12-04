@@ -81,7 +81,7 @@ export interface SubagentToolEvent {
    * Backend that produced this tool event. Lets the activity feed badge
    * the row with the right provider logo without grepping displayName.
    */
-  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
 }
 
 export function broadcastSubagentToolEvent(evt: SubagentToolEvent): void {
@@ -141,7 +141,7 @@ export interface SubagentLifecyclePayload {
   startedAt?: number;
   endedAt?: number;
   outcome?: { status: string; error?: string };
-  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
   ts: number;
 }
 

@@ -22,7 +22,7 @@ export type AgentModelConfig =
  * src/agents/coder-backend/types.ts (kept as a literal union here to avoid the
  * config layer depending on the agents layer).
  */
-export type AgentCoderBackend = "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+export type AgentCoderBackend = "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
 
 export type AgentConfig = {
   id: string;

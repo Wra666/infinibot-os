@@ -20,6 +20,8 @@ const BACKEND_BINS: Record<string, string> = {
   opencode: "opencode",
   grok: "grok",
   "grok-build": "grok",
+  agy: "agy",
+  "agy-cli": "agy",
 };
 
 export const coderHandlers: GatewayRequestHandlers = {

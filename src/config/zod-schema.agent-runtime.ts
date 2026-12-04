@@ -463,8 +463,8 @@ export const AgentEntrySchema = z
       .strict()
       .optional(),
     // Per-agent CLI coder backend overrides.
-    defaultCoderBackend: z.enum(["claude-code", "opencode", "codex", "gemini", "grok"]).optional(),
-    fallbackCoderBackend: z.enum(["claude-code", "opencode", "codex", "gemini", "grok"]).optional(),
+    defaultCoderBackend: z.enum(["claude-code", "opencode", "codex", "gemini", "grok", "agy"]).optional(),
+    fallbackCoderBackend: z.enum(["claude-code", "opencode", "codex", "gemini", "grok", "agy"]).optional(),
     subagents: z
       .object({
         allowAgents: z.array(z.string()).optional(),

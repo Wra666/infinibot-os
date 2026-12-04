@@ -1092,7 +1092,7 @@ Rules:
        *  Threaded into the subagent registry so the resume path picks the
        *  right backend after a gateway restart. Used by autonomy goal-mode
        *  to honor `AutonomyBackend.kind`. */
-      coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+      coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
     };
     const task = (typeof p.task === "string" ? p.task : "").trim();
     if (!task) {

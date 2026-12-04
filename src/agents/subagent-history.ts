@@ -42,7 +42,7 @@ export type SubagentHistoryEntry = {
   /** Working directory of the run (when known). */
   workdir?: string;
   /** Coder CLI that produced the run, when known. */
-  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+  coderBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
   /** Total files touched during the run. */
   filesTouchedCount?: number;
   /** Up to 8 most recent file paths, oldest first.  Used for at-a-glance preview. */

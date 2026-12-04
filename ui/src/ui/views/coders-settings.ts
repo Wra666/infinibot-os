@@ -99,6 +99,7 @@ const BACKEND_TOOL: Record<string, string> = {
   opencode: "opencode_coder",
   gemini: "claude_coder (backend gemini)",
   grok: "grok_coder",
+  agy: "claude_coder (backend agy)",
 };
 
 const uiIcons = {

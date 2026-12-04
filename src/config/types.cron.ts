@@ -16,9 +16,9 @@ export type AgencyOperatingLoopConfig = {
   /** Per-item wall-clock budget. Default 20, clamped 1…240. */
   timeoutMinutes?: number;
   /** Backend to retry with when the worker's bound backend fails to launch. */
-  fallbackBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+  fallbackBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
   /** Backend for workers with no (or an unknown) `modelBinding`. */
-  defaultBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+  defaultBackend?: "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
 };
 
 export type CronConfig = {

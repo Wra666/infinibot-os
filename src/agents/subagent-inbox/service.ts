@@ -59,7 +59,7 @@ export type SubagentMessageSendStatus =
   | "not_found"
   | "unsupported_backend";
 
-export type CoderBackendName = "claude-code" | "opencode" | "codex" | "gemini" | "grok";
+export type CoderBackendName = "claude-code" | "opencode" | "codex" | "gemini" | "grok" | "agy";
 
 export interface SubagentMessageResult {
   ok: boolean;
@@ -107,6 +107,11 @@ const DELIVERY_SEMANTICS: Record<
     mode: "mcp-piggyback",
     expected:
       "next infinibot MCP tool call the agent makes (any tool, e.g. report_checkpoint / subagent_inbox); Grok Build exposes no in-CLI hook in headless mode",
+  },
+  agy: {
+    mode: "mcp-piggyback",
+    expected:
+      "next infinibot MCP tool call the agent makes (any tool, e.g. report_checkpoint / subagent_inbox); Antigravity CLI runs via stream-json headless mode",
   },
 };
 
