@@ -1934,6 +1934,17 @@ export class AgencyWorldViz extends LitElement {
   setLabelsHidden(hidden: boolean) {
     this.engine?.setLabelsHidden(hidden);
   }
+  async refreshAfterReset(): Promise<void> {
+    await Promise.allSettled([
+      this.refreshOwnerDecisions(),
+      this.reviewMesh?.feed?.refreshThreads?.(),
+      this.reviewMesh?.feed?.refreshCompleted?.(),
+      this.reviewMesh?.feed?.refreshScreenshots?.(),
+    ]);
+    const pb = this.pinboard as unknown as { refresh?: () => void; load?: () => void } | null;
+    pb?.refresh?.();
+    pb?.load?.();
+  }
 
   /** Underlying PixiJS canvas (getView added by the engine integrator in Wave 2). */
   getCanvas(): HTMLCanvasElement | null {

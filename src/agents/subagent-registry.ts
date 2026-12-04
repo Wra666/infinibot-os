@@ -2335,6 +2335,21 @@ export function isDurableSubagentRun(entry: SubagentRunRecord): boolean {
   return Boolean(entry.terminalId) && hasLiveSessionSync(entry.terminalId as string);
 }
 
+/** Clear finished/completed subagent runs without stopping live runs or the sweeper. */
+export function clearFinishedSubagentRuns(): number {
+  let removed = 0;
+  for (const [runId, entry] of subagentRuns.entries()) {
+    if (entry.endedAt != null || entry.outcome != null) {
+      subagentRuns.delete(runId);
+      resumedRuns.delete(runId);
+      durableSettling.delete(runId);
+      removed++;
+    }
+  }
+  if (removed > 0) persistSubagentRuns();
+  return removed;
+}
+
 export function resetSubagentRegistryForTests() {
   subagentRuns.clear();
   resumedRuns.clear();

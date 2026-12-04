@@ -195,6 +195,10 @@ import {
   OWNER_DECISIONS_READ_METHODS,
 } from "./server-methods/owner-decisions.js";
 import {
+  meshResetHandlers,
+  MESH_RESET_WRITE_METHODS,
+} from "./server-methods/mesh-reset.js";
+import {
   scheduledTasksHandlers,
   SCHEDULED_TASKS_READ_METHODS,
   SCHEDULED_TASKS_WRITE_METHODS,
@@ -1023,6 +1027,7 @@ const WRITE_METHODS = new Set([
   ...LOCAL_RUNTIMES_WRITE_METHODS,
   ...FILES_OCR_WRITE_METHODS,
   ...FILES_VIDEO_WRITE_METHODS,
+  ...MESH_RESET_WRITE_METHODS,
   "notes.update",
   "documents.create",
   "documents.update",
@@ -1624,6 +1629,7 @@ export const coreGatewayHandlers: GatewayRequestHandlers = {
   ...voiceCliRouteHandlers,
   ...verificationHandlers,
   ...ownerDecisionsHandlers,
+  ...meshResetHandlers,
   ...scheduledTasksHandlers,
   ...gmailHandlers,
   ...systemsIntelligenceHandlers,

@@ -1014,6 +1014,7 @@ const BASE_METHODS = [
   "approvals.request",
   "approvals.resolve",
   "owner.decisions.list",
+  "mesh.reset",
   // Branding + theme
   "branding.get",
   "branding.set",

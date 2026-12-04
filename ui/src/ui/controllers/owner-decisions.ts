@@ -176,4 +176,5 @@ export const OWNER_DECISION_EVENTS = new Set([
   "review.message",
   "kanban:changed",
   "kanban.task.updated",
+  "mesh.reset",
 ]);

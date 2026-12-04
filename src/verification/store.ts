@@ -536,6 +536,24 @@ export async function waitForRuns(params: {
   });
 }
 
+export function clearVerificationRecords(): number {
+  const map = ensureLoaded();
+  const count = map.size;
+  map.clear();
+  events = [];
+  seq = 0;
+  try {
+    mkdirSync(verificationDir(), { recursive: true });
+    const tmp = `${recordsPath()}.tmp`;
+    writeFileSync(tmp, JSON.stringify({ version: 1, records: [] }, null, 1));
+    renameSync(tmp, recordsPath());
+    writeFileSync(eventsPath(), "", "utf8");
+  } catch {
+    /* best effort */
+  }
+  return count;
+}
+
 export function resetVerificationStoreForTests(): void {
   records = null;
   events = [];

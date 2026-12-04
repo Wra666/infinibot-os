@@ -31,6 +31,7 @@ import type { MeshWorldModel } from "./agent-ops/mesh-world-model.js";
 type WorldViz = HTMLElement & {
   zoomToFit?: () => void;
   setSuspended?: (on: boolean) => void;
+  refreshAfterReset?: () => Promise<void>;
   world?: MeshWorldModel;
 };
 
@@ -63,7 +64,10 @@ export class AgentMeshPage extends LitElement {
   @state() private view: MeshView = readView();
   @state() private mod3d: Mesh3DModule | null = null;
   @state() private notice: string | null = null;
+  @state() private confirmReset = false;
+  @state() private resetting = false;
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
+  private confirmTimer: ReturnType<typeof setTimeout> | null = null;
   private mobileMql: MediaQueryList | null = null;
   @state() private mobile = false;
 
@@ -190,6 +194,20 @@ export class AgentMeshPage extends LitElement {
       background: color-mix(in srgb, var(--g-primary, #d4af37) 16%, transparent);
       color: var(--g-primary, #d4af37);
     }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .mesh-hud__reset-confirm {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      font-weight: 700;
+    }
+    .mesh-hud__reset-confirm:hover,
+    .mesh-hud__reset-confirm:focus-visible {
+      background: rgba(239, 68, 68, 0.38);
+      color: #fecaca;
+    }
     @media (max-width: 640px) {
       .mesh-hud {
         gap: 4px;
@@ -217,6 +235,7 @@ export class AgentMeshPage extends LitElement {
     super.disconnectedCallback();
     this.mobileMql?.removeEventListener?.("change", this.onMobileChange);
     if (this.noticeTimer) clearTimeout(this.noticeTimer);
+    if (this.confirmTimer) clearTimeout(this.confirmTimer);
   }
 
   override updated(): void {
@@ -273,6 +292,64 @@ export class AgentMeshPage extends LitElement {
     this.state?.setTab?.("inficode");
   }
 
+  private showNotice(text: string): void {
+    this.notice = text;
+    if (this.noticeTimer) clearTimeout(this.noticeTimer);
+    this.noticeTimer = setTimeout(() => (this.notice = null), 5000);
+  }
+
+  private armReset(): void {
+    if (this.resetting) return;
+    this.confirmReset = true;
+    if (this.confirmTimer) clearTimeout(this.confirmTimer);
+    this.confirmTimer = setTimeout(() => {
+      this.confirmReset = false;
+    }, 8000);
+  }
+
+  private cancelReset(): void {
+    this.confirmReset = false;
+    if (this.confirmTimer) clearTimeout(this.confirmTimer);
+  }
+
+  private async runReset(client: GatewayBrowserClient | null): Promise<void> {
+    if (this.resetting) return;
+    this.confirmReset = false;
+    if (this.confirmTimer) clearTimeout(this.confirmTimer);
+    if (!client) {
+      this.showNotice("Gateway is disconnected");
+      return;
+    }
+    this.resetting = true;
+    try {
+      const res = await client.request<{
+        ok?: boolean;
+        cleared?: {
+          verificationRecords?: number;
+          reviewThreadDirs?: number;
+          approvals?: number;
+          subagentRuns?: number;
+          claudeSessionsPruned?: number;
+          databaseTestRowsDeleted?: number;
+        };
+      }>("mesh.reset", {});
+      await this.viz()?.refreshAfterReset?.();
+      const c = res?.cleared;
+      const total =
+        (c?.verificationRecords ?? 0) +
+        (c?.approvals ?? 0) +
+        (c?.subagentRuns ?? 0) +
+        (c?.claudeSessionsPruned ?? 0) +
+        (c?.databaseTestRowsDeleted ?? 0);
+      this.showNotice(total > 0 ? `Mesh reset complete (${total} items cleared)` : "Mesh reset complete");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      this.showNotice(`Reset failed: ${msg}`);
+    } finally {
+      this.resetting = false;
+    }
+  }
+
   override render() {
     const client = this.client ?? this.state?.client ?? getGatewayClient() ?? null;
     const live = this.state ? this.state.connected : Boolean(client);
@@ -300,6 +377,35 @@ export class AgentMeshPage extends LitElement {
                     InfiCode mesh →
                   </button>`
                 : nothing}`}
+        ${this.confirmReset
+          ? html`<button
+                type="button"
+                class="mesh-hud__reset-confirm"
+                data-testid="mesh-reset-confirm"
+                title="Confirm clearing test runs, reviews, approvals, and stale sessions"
+                ?disabled=${this.resetting}
+                @click=${() => void this.runReset(client)}
+              >
+                Confirm reset
+              </button>
+              <button
+                type="button"
+                data-testid="mesh-reset-cancel"
+                title="Cancel mesh reset"
+                ?disabled=${this.resetting}
+                @click=${() => this.cancelReset()}
+              >
+                Cancel
+              </button>`
+          : html`<button
+              type="button"
+              data-testid="mesh-reset-btn"
+              title="Clear completed runs, verification reviews, pending approvals, and test sessions"
+              ?disabled=${this.resetting || !live}
+              @click=${() => this.armReset()}
+            >
+              ${this.resetting ? "Resetting…" : "Reset"}
+            </button>`}
       </div>
     `;
     return html`
