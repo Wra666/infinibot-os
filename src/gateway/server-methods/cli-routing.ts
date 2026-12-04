@@ -14,6 +14,8 @@
  * providers (claude-cli, codex-cli, gemini-cli, grok-cli, opencode-cli).
  */
 
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import {
   loadConfig,
   parseConfigJson5,
@@ -84,6 +86,35 @@ export type CliRoutingBackendView = {
   loginMode: "browser" | "terminal";
 };
 
+const execFileAsync = promisify(execFile);
+
+let agyProbeCache: { binPath: string; at: number; version?: string; auth: Auth } | null = null;
+const AGY_PROBE_TTL_MS = 60_000;
+
+async function probeAgyStatus(binPath: string): Promise<{ version?: string; auth: Auth }> {
+  const now = Date.now();
+  if (agyProbeCache && agyProbeCache.binPath === binPath && now - agyProbeCache.at < AGY_PROBE_TTL_MS) {
+    return { version: agyProbeCache.version, auth: agyProbeCache.auth };
+  }
+  let version: string | undefined;
+  let auth: Auth = "unknown";
+  try {
+    const { stdout } = await execFileAsync(binPath, ["--version"], { timeout: 4000, windowsHide: true });
+    const v = stdout.trim().split(/\r?\n/)[0]?.trim();
+    if (v) version = v;
+  } catch {
+    /* ignore version probe failure */
+  }
+  try {
+    await execFileAsync(binPath, ["usage"], { timeout: 6000, windowsHide: true });
+    auth = "signed-in";
+  } catch {
+    auth = "signed-out";
+  }
+  agyProbeCache = { binPath, at: now, version, auth };
+  return { version, auth };
+}
+
 async function backendView(cfg: InfinibotConfig, id: string, order: string[]) {
   const info = getCliProviderInfo(id)!;
   const backend = resolveCliBackendConfig(id, cfg)?.config;
@@ -102,6 +133,11 @@ async function backendView(cfg: InfinibotConfig, id: string, order: string[]) {
   } else {
     binPath = resolveBin(command);
     installed = Boolean(binPath);
+    if (installed && binPath && id === "agy-cli") {
+      const agy = await probeAgyStatus(binPath);
+      version = agy.version;
+      auth = agy.auth;
+    }
   }
   const view: CliRoutingBackendView = {
     id,
