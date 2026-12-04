@@ -1,0 +1,121 @@
+{
+  "manifestVersion": 2,
+  "id": "ica-studio",
+  "name": "Ica Studio",
+  "version": "2026.12.4",
+  "minHostVersion": "2026.6.30",
+  "publisher": "ica",
+  "license": "FSL-1.1-ALv2",
+  "description": "Embeds Ica Studio (local Forge Neo UI) inside InfiniBot with live status checks for both Ica Studio and Forge Neo.",
+  "listing": {
+    "tagline": "Run your local Forge Neo still studio right inside InfiniBot.",
+    "description": "**Ica Studio** embeds your local Ica Studio web interface inside InfiniBot and exposes live read-only status checks for Ica Studio and Forge Neo.\n\n- **Embedded UI**: use your LoRA browser, tag autocomplete, canvas, and session panel directly inside InfiniBot.\n- **Dev-safe default**: points to `http://127.0.0.1:7871` (dev studio) by default and never writes to production.\n- **Forge Neo aware**: shows live Forge Neo (`http://127.0.0.1:7860`) reachability alongside studio status.",
+    "category": "apps",
+    "tags": [
+      "forge",
+      "stills",
+      "studio",
+      "elana",
+      "local"
+    ],
+    "publisher": {
+      "name": "Ica"
+    }
+  },
+  "engines": {
+    "infinibot-plugin-api": "^2.0.0"
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "studioUrl": {
+        "type": "string",
+        "default": "http://127.0.0.1:7871",
+        "description": "Base URL of the local Ica Studio server (7871 for dev, 7870 for production)."
+      },
+      "forgeUrl": {
+        "type": "string",
+        "default": "http://127.0.0.1:7860",
+        "description": "Base URL of the local Forge Neo WebUI API."
+      },
+      "timeoutMs": {
+        "type": "number",
+        "default": 5000,
+        "minimum": 500,
+        "description": "Timeout in milliseconds for status health probes."
+      }
+    }
+  },
+  "uiHints": {
+    "studioUrl": {
+      "label": "Ica Studio URL"
+    },
+    "forgeUrl": {
+      "label": "Forge Neo URL"
+    },
+    "timeoutMs": {
+      "label": "Health probe timeout (ms)"
+    }
+  },
+  "contributes": {
+    "nav": [
+      {
+        "tab": "ica-studio",
+        "label": "Ica Studio",
+        "icon": "sparkles",
+        "group": "Work"
+      }
+    ],
+    "pages": [
+      {
+        "tab": "ica-studio",
+        "route": "/ica-studio",
+        "builtin": "ica-studio",
+        "title": "Ica Studio"
+      }
+    ],
+    "rpc": [
+      {
+        "method": "ica-studio.status",
+        "scope": "read"
+      }
+    ],
+    "tools": [
+      {
+        "name": "ica_studio_status",
+        "trust": "read"
+      }
+    ],
+    "http": [],
+    "services": [],
+    "agents": [],
+    "panels": [],
+    "mapRoom": {
+      "title": "Ica Studio",
+      "theme": "content-lab",
+      "size": "S",
+      "placement": "east"
+    }
+  },
+  "permissions": {
+    "network": [
+      "127.0.0.1:7871 (local Ica Studio dev server)",
+      "127.0.0.1:7860 (local Forge Neo server)"
+    ],
+    "fs": [],
+    "exec": false,
+    "secrets": [],
+    "channels": [],
+    "credits": false
+  },
+  "appearance": {
+    "accent": "token:primary",
+    "tint": "token:primary",
+    "tintStrength": 0.04,
+    "density": "comfortable",
+    "fontScale": 1,
+    "icon": "sparkles",
+    "monogram": "IS"
+  }
+}

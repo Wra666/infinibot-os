@@ -308,13 +308,17 @@ export async function runCliAgent(params: {
       }
 
       if (backend.stream) {
+        const formattedStdin =
+          backend.stream === "agy-stream-json" && stdinPayload
+            ? `${JSON.stringify({ event: "user", message: { content: stdinPayload } })}\n`
+            : stdinPayload;
         return await runStreamingCli({
           backend,
           label,
           argv: [command, ...args],
           cwd: workspaceDir,
           env,
-          stdin: stdinPayload,
+          stdin: formattedStdin,
           timeoutMs: params.timeoutMs,
           signal: params.abortSignal,
           runId: params.runId,

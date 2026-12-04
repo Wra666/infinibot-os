@@ -156,6 +156,7 @@ export function candidateBinDirs(over?: Partial<BinSearchCtx>): string[] {
       j(userProfile, ".bun", "bin"), // bun (home layout)
       j(userProfile, ".deno", "bin"), // deno
       j(userProfile, ".cargo", "bin"), // cargo / rust CLIs
+      j(localAppData, "agy", "bin"), // Antigravity CLI (agy.exe)
       j(userProfile, "AppData", "Roaming", "npm"), // npm -g when APPDATA unset
       j(localAppData, "Programs"), // per-user installers (e.g. opencode)
       j(programFiles, "nodejs"), // machine-wide node

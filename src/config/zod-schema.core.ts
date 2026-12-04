@@ -290,6 +290,7 @@ export const CliBackendSchema = z
         z.literal("gemini-stream-json"),
         z.literal("grok-streaming-json"),
         z.literal("opencode-json"),
+        z.literal("agy-stream-json"),
       ])
       .optional(),
     localOnly: z.boolean().optional(),

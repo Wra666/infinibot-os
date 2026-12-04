@@ -98,6 +98,7 @@ export const lazyFunnels = createLazyView(() => import("./views/funnels"), "funn
 export const lazyBusinessHub = createLazyView(() => import("./views/business-hub/index"), "Business Hub");
 export const loadWhiteboardPlugin = () => loadOnce("whiteboard", () => import("../../../extensions/mcp-excalidraw/ui/index"));
 export const loadMonsoonStudioPlugin = () => loadOnce("monsoon-studio", () => import("../../../extensions/monsoon-studio/ui/index"));
+export const loadIcaStudioPlugin = () => loadOnce("ica-studio", () => import("../../../extensions/ica-studio/ui/index"));
 /*
  * Kanban deep-link bridge without eagerly loading the (444 KB) kanban view.
  * We listen for the same event with a stub; the first time one actually fires

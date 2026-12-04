@@ -131,7 +131,8 @@ export type CliStreamDialect =
   | "codex-jsonl"
   | "gemini-stream-json"
   | "grok-streaming-json"
-  | "opencode-json";
+  | "opencode-json"
+  | "agy-stream-json";
 
 export type AgentDefaultsConfig = {
   /** Primary model and fallbacks (provider/model). */

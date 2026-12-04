@@ -333,6 +333,53 @@ class OpenCodeParser implements CliStreamParser {
   }
 }
 
+// ── Antigravity CLI (agy) ───────────────────────────────────────────────────
+
+class AgyParser implements CliStreamParser {
+  readonly state: CliStreamState = { text: "", tools: [] };
+  private acc = new TextAccumulator();
+
+  push(line: string): boolean {
+    const ev = parseLine(line);
+    if (!ev) return false;
+    const before = this.state.text;
+    const event = str(ev.event);
+    const sid = str(ev.conversation_id);
+    if (sid) this.state.sessionId = sid;
+
+    if (event === "step_update") {
+      const su = isRecord(ev.step_update) ? ev.step_update : {};
+      const suSid = str(su.conversation_id);
+      if (suSid) this.state.sessionId = suSid;
+      const stepType = str(su.step_type);
+      if (stepType === "agent_response") {
+        const delta = typeof su.text_delta === "string" ? su.text_delta : "";
+        if (delta) this.acc.append(delta);
+      } else if (stepType === "tool") {
+        this.acc.close();
+        const name = str(su.tool_name);
+        if (name) this.state.tools.push(name);
+      }
+      this.state.usage = toUsage(su.usage) ?? this.state.usage;
+    } else if (event === "result") {
+      const res = isRecord(ev.result) ? ev.result : {};
+      const resSid = str(res.conversation_id);
+      if (resSid) this.state.sessionId = resSid;
+      this.state.usage = toUsage(res.usage) ?? this.state.usage;
+      const status = str(res.status);
+      if (status && status !== "SUCCESS") {
+        this.state.error = str(res.error) ?? this.state.error ?? `Antigravity CLI failed (${status})`;
+      }
+      const response = typeof res.response === "string" ? res.response : "";
+      if (!this.acc.text.trim() && response.trim()) {
+        this.acc.addBlock(response);
+      }
+    }
+    this.state.text = this.acc.text;
+    return this.state.text !== before;
+  }
+}
+
 export function createCliStreamParser(dialect: CliStreamDialect): CliStreamParser {
   switch (dialect) {
     case "claude-stream-json":
@@ -345,6 +392,8 @@ export function createCliStreamParser(dialect: CliStreamDialect): CliStreamParse
       return new GrokParser();
     case "opencode-json":
       return new OpenCodeParser();
+    case "agy-stream-json":
+      return new AgyParser();
   }
 }
 

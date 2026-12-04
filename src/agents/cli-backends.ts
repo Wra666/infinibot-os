@@ -152,12 +152,48 @@ const DEFAULT_OPENCODE_BACKEND: CliBackendConfig = {
   vendor: "the model provider OpenCode is configured for",
 };
 
+const AGY_MODEL_ALIASES: Record<string, string> = {
+  default: "gemini-4-neon-medium",
+  neon: "gemini-4-neon-medium",
+  "neon-high": "gemini-4-neon-high",
+  "neon-low": "gemini-4-neon-low",
+  hydrogen: "gemini-4-hydrogen-medium",
+  "hydrogen-low": "gemini-4-hydrogen-low",
+  carbon: "gemini-4-carbon-medium",
+};
+
+// Google Antigravity CLI (`agy`) headless stream-json via stdin/stdout.
+const AGY_STREAM_ARGS = [
+  "--input-format",
+  "stream-json",
+  "--output-format",
+  "stream-json",
+  "--disable-slash-commands",
+];
+
+const DEFAULT_AGY_BACKEND: CliBackendConfig = {
+  command: "agy",
+  args: AGY_STREAM_ARGS,
+  resumeArgs: [...AGY_STREAM_ARGS, "--resume", "{sessionId}"],
+  output: "jsonl",
+  stream: "agy-stream-json",
+  input: "stdin",
+  modelArg: "--model",
+  modelAliases: AGY_MODEL_ALIASES,
+  sessionIdFields: ["conversation_id"],
+  sessionMode: "existing",
+  serialize: false,
+  label: "Antigravity CLI",
+  vendor: "Google",
+};
+
 const BUILTIN_BACKENDS: Record<string, CliBackendConfig> = {
   "claude-cli": DEFAULT_CLAUDE_BACKEND,
   "codex-cli": DEFAULT_CODEX_BACKEND,
   "gemini-cli": DEFAULT_GEMINI_BACKEND,
   "grok-cli": DEFAULT_GROK_BACKEND,
   "opencode-cli": DEFAULT_OPENCODE_BACKEND,
+  "agy-cli": DEFAULT_AGY_BACKEND,
 };
 
 function normalizeBackendKey(key: string): string {

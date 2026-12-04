@@ -87,6 +87,7 @@ export type Tab =
   | "directories"
   | "whiteboard"
   | "monsoon-studio"
+  | "ica-studio"
   | "browser"
   | "setup"
   | "federation"
@@ -682,6 +683,7 @@ export const TAB_PATHS: Record<Exclude<Tab, LegacyUnroutableTab>, string> = {
   directories: "/directories",
   whiteboard: "/whiteboard",
   "monsoon-studio": "/product-studio",
+  "ica-studio": "/ica-studio",
   browser: "/browser",
   setup: "/setup",
   federation: "/federation",
@@ -1157,6 +1159,8 @@ export function iconForTab(tab: Tab): IconName {
       return "penTool";
     case "monsoon-studio":
       return "book";
+    case "ica-studio":
+      return "sparkles";
     case "browser":
       return "globe";
     case "setup":
@@ -1453,6 +1457,8 @@ function titleForTabEn(tab: Tab) {
       return "Whiteboard";
     case "monsoon-studio":
       return "Product Studio";
+    case "ica-studio":
+      return "Ica Studio";
     case "browser":
       return "Browser";
     case "setup":
@@ -1748,6 +1754,8 @@ function subtitleForTabEn(tab: Tab) {
       return "Excalidraw-powered whiteboard for visual thinking, diagrams, and collaborative sketching.";
     case "monsoon-studio":
       return "Design ebooks, guides, reports and microsites with agents, then render verified PDF and HTML.";
+    case "ica-studio":
+      return "Local Forge Neo still studio with LoRA browser, booru tags, canvas, and session panel.";
     case "browser":
       return "Embedded Chromium browser with persistent cookies and session context for web automation.";
     case "setup":

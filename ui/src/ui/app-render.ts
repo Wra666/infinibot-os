@@ -183,6 +183,7 @@ import {
   lazyAccessAdmin,
   loadWhiteboardPlugin,
   loadMonsoonStudioPlugin,
+  loadIcaStudioPlugin,
   lazyWorkflows,
   lazyWorkspace,
   loadContentIntel,
@@ -2925,6 +2926,12 @@ export function renderApp(state: AppViewState) {
       ? isTabAvailable("monsoon-studio")
         ? (() => { loadMonsoonStudioPlugin(); return html`<div class="plugin-scope" data-plugin-scope=${pluginScopeOfTab("monsoon-studio") ?? "monsoon-studio"}><monsoon-studio-view .client=${state.client}></monsoon-studio-view></div>`; })()
         : renderPluginDisabledPage(state, "monsoon-studio")
+      : nothing}
+
+        ${view === "ica-studio"
+      ? isTabAvailable("ica-studio")
+        ? (() => { loadIcaStudioPlugin(); return html`<div class="plugin-scope" data-plugin-scope=${pluginScopeOfTab("ica-studio") ?? "ica-studio"}><ica-studio-view .client=${state.client}></ica-studio-view></div>`; })()
+        : renderPluginDisabledPage(state, "ica-studio")
       : nothing}
 
         ${view === "projects" && state.client

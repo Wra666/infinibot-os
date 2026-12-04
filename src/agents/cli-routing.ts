@@ -136,6 +136,20 @@ export const CLI_ROUTING_PROVIDERS: readonly CliProviderInfo[] = [
     signInLabel: "Sign in with OpenCode",
     free: false,
   },
+  {
+    id: "agy-cli",
+    command: "agy",
+    label: "Antigravity CLI",
+    vendor: "Google",
+    plan: "Google AI Pro / Ultra or Antigravity account",
+    defaultModel: "gemini-4-neon-medium",
+    coderId: null,
+    loginArgs: [],
+    installUrl: "https://antigravity.google/docs/getting-started",
+    account: "Google Antigravity",
+    signInLabel: "Sign in with Antigravity",
+    free: false,
+  },
 ];
 
 /** CLIs people ask for that have no headless mode routing could drive. */

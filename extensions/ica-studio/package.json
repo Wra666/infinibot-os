@@ -1,0 +1,13 @@
+{
+  "name": "@infinibot/ica-studio",
+  "version": "2026.12.4",
+  "type": "module",
+  "private": true,
+  "description": "Ica Studio inside InfiniBot: embeds your local Forge Neo studio UI with live status checks for Ica Studio and Forge Neo.",
+  "license": "FSL-1.1-ALv2",
+  "infinibot": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}
