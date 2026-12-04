@@ -1936,6 +1936,7 @@ export class AgencyWorldViz extends LitElement {
   }
   async refreshAfterReset(): Promise<void> {
     await Promise.allSettled([
+      this.bridge?.forceResetAndReconcile?.(),
       this.refreshOwnerDecisions(),
       this.reviewMesh?.feed?.refreshThreads?.(),
       this.reviewMesh?.feed?.refreshCompleted?.(),

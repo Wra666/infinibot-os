@@ -560,6 +560,22 @@ export class AgencyDataBridge {
     for (const k of evicted) out.push({ kind: "agent.leave", sessionKey: k });
   }
 
+  /** Clear resting and stale agent sprites immediately and re-reconcile from gateway. */
+  async forceResetAndReconcile(): Promise<void> {
+    if (this.destroyed) return;
+    const events: WorldEvent[] = [];
+    for (const entry of this.resting.list()) {
+      this.resting.remove(entry.sessionKey);
+      events.push({ kind: "agent.leave", sessionKey: entry.sessionKey });
+    }
+    for (const key of Array.from(this.knownAgents.keys())) {
+      this.knownAgents.delete(key);
+      events.push({ kind: "agent.leave", sessionKey: key });
+    }
+    if (events.length) this.enqueue(events);
+    await this.reconcile();
+  }
+
   /** Slow self-heal: diff against last-known sets, emit only deltas. */
   private async reconcile(): Promise<void> {
     if (this.destroyed) return;
@@ -658,6 +674,10 @@ export class AgencyDataBridge {
     // THE TOPIC IS IN evt.event (a string); DATA IS IN evt.payload.
     const topic = typeof evt.event === "string" ? evt.event : "";
     if (!topic) return;
+    if (topic === "mesh.reset") {
+      void this.forceResetAndReconcile();
+      return;
+    }
     this.sawEvent = true;
     if (this.fallbackTimer) {
       clearTimeout(this.fallbackTimer);

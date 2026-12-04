@@ -17,6 +17,8 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 import { resolveStateDir } from "../../config/paths.js";
+import { clearSessionStoreCacheForTest } from "../../config/sessions/store.js";
+import { clearExternalSessions } from "../../agents/external-session-registry.js";
 import { clearFinishedSubagentRuns } from "../../agents/subagent-registry.js";
 import { resetSubagentHistoryForTests } from "../../agents/subagent-history.js";
 import { _resetApprovalRegistry } from "../../autonomy/approval-registry.js";
@@ -137,9 +139,9 @@ export function resetMeshState(opts?: { stateDir?: string }): MeshResetSummary {
     _resetApprovalRegistry({ dir: approvalsDir, persist: true, keepListeners: true });
   }
 
-  // 3. Subagent runs (finished) & history/review files
+  // 3. Subagent runs (finished), external sessions, & history/review files
   if (isDefaultStateDir) {
-    summary.subagentRuns = clearFinishedSubagentRuns();
+    summary.subagentRuns = clearFinishedSubagentRuns() + clearExternalSessions();
     resetSubagentHistoryForTests();
   }
   const subDir = path.join(stateDir, "subagents");
@@ -149,14 +151,22 @@ export function resetMeshState(opts?: { stateDir?: string }): MeshResetSummary {
     }
   }
 
-  // 4. Prune claude-code:* test session entries from main sessions.json
+  // 4. Prune spawned/test session entries (claude-code, subagent, terminal, gcmember, mcp)
+  // while preserving core user chats (agent:main:main, discord, telegram, voicecall).
   const sessionsPath = path.join(stateDir, "agents", "main", "sessions", "sessions.json");
   if (fs.existsSync(sessionsPath)) {
     try {
       const store = JSON.parse(fs.readFileSync(sessionsPath, "utf8")) as Record<string, unknown>;
       let pruned = 0;
       for (const k of Object.keys(store)) {
-        if (k.startsWith("claude-code:") || k.includes(":claude-code:")) {
+        if (
+          k.startsWith("claude-code:") ||
+          k.includes(":claude-code:") ||
+          k.includes(":subagent:") ||
+          k.includes(":terminal-") ||
+          k.includes(":gcmember-") ||
+          k.includes(":mcp-")
+        ) {
           delete store[k];
           pruned++;
         }
@@ -168,6 +178,9 @@ export function resetMeshState(opts?: { stateDir?: string }): MeshResetSummary {
     } catch {
       /* best effort */
     }
+  }
+  if (isDefaultStateDir) {
+    clearSessionStoreCacheForTest();
   }
 
   // 5. Remove blocked InfiCode test rows from databases.db

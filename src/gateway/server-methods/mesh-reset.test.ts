@@ -67,8 +67,12 @@ describe("resetMeshState", () => {
       sessionsPath,
       JSON.stringify({
         "agent:main:main": { label: "Main Chat" },
+        "agent:main:discord:channel:123": { label: "Discord" },
         "claude-code:abc": { label: "InfiCode test" },
         "agent:main:claude-code:def": { label: "Nested test" },
+        "agent:opus:subagent:111": { label: "InfiCode opus" },
+        "agent:main:terminal-inficode-coder-local": { label: "Terminal test" },
+        "agent:main:mcp-wra-123": { label: "MCP session" },
       }),
       "utf8",
     );
@@ -93,7 +97,7 @@ describe("resetMeshState", () => {
     expect(summary.reviewThreadDirs).toBe(1);
     expect(summary.approvals).toBe(1);
     expect(summary.subagentHistoryFiles).toBe(1);
-    expect(summary.claudeSessionsPruned).toBe(2);
+    expect(summary.claudeSessionsPruned).toBe(5);
     expect(summary.databaseTestRowsDeleted).toBe(1);
     expect(summary.workActivityCleared).toBe(true);
 
@@ -106,7 +110,7 @@ describe("resetMeshState", () => {
 
     // Main session preserved, claude-code sessions removed
     const remainingSessions = JSON.parse(fs.readFileSync(sessionsPath, "utf8")) as Record<string, unknown>;
-    expect(Object.keys(remainingSessions)).toEqual(["agent:main:main"]);
+    expect(Object.keys(remainingSessions)).toEqual(["agent:main:main", "agent:main:discord:channel:123"]);
 
     // Real DB row preserved, InfiCode row deleted
     const db2 = new DatabaseSync(dbPath);

@@ -109,6 +109,16 @@ export function removeExternalSession(sessionKey: string): boolean {
   return externalSessions.delete(sessionKey);
 }
 
+export function clearExternalSessions(): number {
+  const count = externalSessions.size;
+  externalSessions.clear();
+  if (sweeper) {
+    clearInterval(sweeper);
+    sweeper = null;
+  }
+  return count;
+}
+
 export function listExternalSessions(): ExternalSessionRecord[] {
   dropExpired();
   return Array.from(externalSessions.values())
