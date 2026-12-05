@@ -68,6 +68,37 @@ describe("onboarding brain step providers", () => {
     expect(brainModelRef(getBrainProvider("together")!, "meta-llama/Llama-3.3-70B")).toBe(
       "together/meta-llama/Llama-3.3-70B",
     );
+    expect(
+      brainModelRef(getBrainProvider("nvidia-nim")!, "nvidia/nemotron-3.5-super-vl-120b-a12b"),
+    ).toBe("nvidia-nim/nvidia/nemotron-3.5-super-vl-120b-a12b");
+  });
+
+  it("saves NVIDIA NIM: key to nvidia-nim:default, primary nvidia-nim/<model>, no config patch", async () => {
+    const { rpc, calls } = fakeRpc();
+    const nv = getBrainProvider("nvidia-nim")!;
+    expect(nv.keyUrl).toBe("https://build.nvidia.com/settings/api-keys");
+    const ref = await saveBrainProvider(
+      rpc,
+      nv,
+      "  nvapi-test  ",
+      "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    );
+    expect(ref).toBe("nvidia-nim/nvidia/nemotron-3.5-super-vl-120b-a12b");
+    expect(calls).toEqual([
+      {
+        method: "auth.profiles.upsert",
+        params: {
+          profileId: "nvidia-nim:default",
+          provider: "nvidia-nim",
+          type: "api_key",
+          key: "nvapi-test",
+        },
+      },
+      {
+        method: "voice.setup.brain",
+        params: { provider: "cloud", modelId: "nvidia-nim/nvidia/nemotron-3.5-super-vl-120b-a12b" },
+      },
+    ]);
   });
 
   it("saves Ollama Cloud: key to ollama-cloud:default, primary ollama-cloud/<model>, no config patch", async () => {

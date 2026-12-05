@@ -136,6 +136,7 @@ function providerMonogram(providerId: string, label: string): TemplateResult {
     cerebras: "CB",
     zai: "Z",
     llamacloud: "LC",
+    "nvidia-nim": "NV",
     "ollama-cloud": "OC",
     ollama: "OL",
     replicate: "R",

@@ -36,6 +36,18 @@ const LLAMACLOUD_FALLBACK = [
   { id: "Llama-3.3-8B-Instruct", label: "Llama 3.3 8B Instruct" },
 ];
 
+const NVIDIA_NIM_FALLBACK = [
+  { id: "nvidia/nemotron-3.5-super-vl-120b-a12b", label: "Nemotron 3.5 Super VL 120B" },
+  { id: "nvidia/nemotron-3-ultra-550b-a55b", label: "Nemotron 3 Ultra 550B" },
+  { id: "minimaxai/minimax-m3.1-flash", label: "MiniMax M3.1 Flash" },
+  { id: "mistralai/mistral-large-4-1t-a52b", label: "Mistral Large 4 1T" },
+  { id: "moonshotai/kimi-k3_1-pro", label: "Kimi K3.1 Pro" },
+  { id: "nvidia/nemotron-3.5-lightning-30b-a3b", label: "Nemotron 3.5 Lightning 30B" },
+  { id: "nvidia/nemotron-3.5-bolt-e4b", label: "Nemotron 3.5 Bolt E4B" },
+  { id: "z-ai/glm-5-3-flash", label: "GLM 5.3 Flash" },
+  { id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", label: "Nemotron 3 Nano Omni 30B" },
+];
+
 const PERPLEXITY_FALLBACK = [
   { id: "sonar", label: "Sonar" },
   { id: "sonar-pro", label: "Sonar Pro" },
@@ -142,6 +154,34 @@ async function fetchLlamaCloud(apiKey) {
   return LLAMACLOUD_FALLBACK;
 }
 
+async function fetchNvidiaNim(apiKey) {
+  if (!apiKey) return NVIDIA_NIM_FALLBACK;
+  const body = await getJson("https://integrate.api.nvidia.com/v1/models", bearer(apiKey)).catch(
+    (e) => {
+      throw new Error(`NVIDIA NIM ${e.message}`);
+    },
+  );
+  const byId = new Map(NVIDIA_NIM_FALLBACK.map((m) => [m.id, m]));
+  const liveIds = (body.data ?? [])
+    .map((m) => m && m.id)
+    .filter((id) => typeof id === "string" && id.length > 0);
+  if (!liveIds.length) return NVIDIA_NIM_FALLBACK;
+  const seen = new Set();
+  const ordered = [];
+  for (const curated of NVIDIA_NIM_FALLBACK) {
+    if (liveIds.includes(curated.id)) {
+      seen.add(curated.id);
+      ordered.push(curated);
+    }
+  }
+  for (const id of liveIds) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    ordered.push(byId.get(id) ?? { id, label: id });
+  }
+  return ordered;
+}
+
 async function fetchGemini(apiKey) {
   if (!apiKey) throw new Error("Google Gemini API key required");
   const body = await getJson(
@@ -189,6 +229,9 @@ async function fetchModelsFor(provider, { apiKey = "", endpoint = "" } = {}) {
     case "llamacloud":
     case "llama-cloud":
       return fetchLlamaCloud(apiKey);
+    case "nvidia-nim":
+    case "nvidia":
+      return fetchNvidiaNim(apiKey);
     case "groq":
       return fetchOpenAICompat("Groq", "https://api.groq.com/openai/v1/models", apiKey);
     case "together":

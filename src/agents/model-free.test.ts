@@ -50,6 +50,7 @@ describe("classifyModelFree", () => {
       "openai-codex",
       "moonshot",
       "llamacloud",
+      "nvidia-nim",
       "my-proxy",
     ]) {
       expect(

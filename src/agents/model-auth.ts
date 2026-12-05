@@ -334,6 +334,7 @@ export function resolveEnvApiKey(provider: string): EnvApiKeyResult | null {
     mistral: "MISTRAL_API_KEY",
     opencode: "OPENCODE_API_KEY",
     llamacloud: "LLAMACLOUD_API_KEY",
+    "nvidia-nim": "NVIDIA_API_KEY",
   };
   const envVar = envMap[normalized];
   if (!envVar) return null;

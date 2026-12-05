@@ -38,6 +38,9 @@ export function normalizeProviderId(provider: string): string {
   if (normalized === "opencode-zen") return "opencode";
   if (normalized === "qwen") return "qwen-portal";
   if (normalized === "llama-cloud" || normalized === "llama") return "llamacloud";
+  if (normalized === "nvidia" || normalized === "nvidia-build" || normalized === "nim") {
+    return "nvidia-nim";
+  }
   return normalized;
 }
 

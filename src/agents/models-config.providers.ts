@@ -14,7 +14,10 @@ import {
   SYNTHETIC_MODEL_CATALOG,
 } from "./synthetic-models.js";
 import { discoverVeniceModels, VENICE_BASE_URL } from "./venice-models.js";
-import { OLLAMA_CLOUD_DEFAULT_MODEL_ID } from "./provider-model-defaults.js";
+import {
+  NVIDIA_NIM_DEFAULT_MODEL_ID,
+  OLLAMA_CLOUD_DEFAULT_MODEL_ID,
+} from "./provider-model-defaults.js";
 
 type ModelsConfig = NonNullable<InfinibotConfig["models"]>;
 export type ProviderConfig = NonNullable<ModelsConfig["providers"]>[string];
@@ -161,6 +164,113 @@ const LLAMACLOUD_MODEL_CATALOG: ReadonlyArray<{
   },
 ];
 const LLAMACLOUD_DEFAULT_MODEL_ID = "Llama-4-Maverick-17B-128E-Instruct-FP8";
+
+// ─────── NVIDIA NIM (build.nvidia.com) ───────
+// NVIDIA Build's hosted serverless NIM catalog exposes an OpenAI-compatible
+// endpoint at https://integrate.api.nvidia.com/v1. Registering it as the
+// "nvidia-nim" provider means a single NVIDIA_API_KEY (or auth profile saved
+// in /apikeys) lights up the curated Nemotron / multimodal / coding lineup
+// with vision, reasoning, and NIM-safe compat flags out of the box.
+const NVIDIA_NIM_BASE_URL = "https://integrate.api.nvidia.com/v1";
+const NVIDIA_NIM_DEFAULT_CONTEXT_WINDOW = 128000;
+const NVIDIA_NIM_DEFAULT_MAX_TOKENS = 16384;
+const NVIDIA_NIM_COMPAT = {
+  supportsStore: false,
+  supportsDeveloperRole: false,
+  maxTokensField: "max_tokens",
+  supportsReasoningEffort: true,
+} as const;
+// Developer free-endpoint / credit-backed pricing is not metered per-token via
+// the models API; leave at 0 so the cost tracker doesn't fabricate numbers.
+const NVIDIA_NIM_DEFAULT_COST = {
+  input: 0,
+  output: 0,
+  cacheRead: 0,
+  cacheWrite: 0,
+};
+const NVIDIA_NIM_NON_CHAT_RE =
+  /(embed|rerank|parse|guard|content-safety|whisper|tts|asr|flux|stable-diffusion|paligemma|bevformer|streampetr|sparsedrive|body-pose|studiovoice|\/bnr$|active-speaker|synthetic-video|kumo-|rfd4-|gliner|translate|cosmos|ising-calibration)/i;
+const NVIDIA_NIM_MODEL_CATALOG: ReadonlyArray<{
+  id: string;
+  name: string;
+  reasoning: boolean;
+  vision: boolean;
+  contextWindow: number;
+  maxTokens: number;
+}> = [
+  {
+    id: NVIDIA_NIM_DEFAULT_MODEL_ID,
+    name: "Nemotron 3.5 Super VL 120B",
+    reasoning: true,
+    vision: true,
+    contextWindow: 1_000_000,
+    maxTokens: 32768,
+  },
+  {
+    id: "nvidia/nemotron-3-ultra-550b-a55b",
+    name: "Nemotron 3 Ultra 550B",
+    reasoning: true,
+    vision: false,
+    contextWindow: 1_000_000,
+    maxTokens: 32768,
+  },
+  {
+    id: "minimaxai/minimax-m3.1-flash",
+    name: "MiniMax M3.1 Flash",
+    reasoning: true,
+    vision: true,
+    contextWindow: 200_000,
+    maxTokens: 16384,
+  },
+  {
+    id: "mistralai/mistral-large-4-1t-a52b",
+    name: "Mistral Large 4 1T",
+    reasoning: true,
+    vision: true,
+    contextWindow: 256_000,
+    maxTokens: 32768,
+  },
+  {
+    id: "moonshotai/kimi-k3_1-pro",
+    name: "Kimi K3.1 Pro",
+    reasoning: true,
+    vision: false,
+    contextWindow: 1_000_000,
+    maxTokens: 32768,
+  },
+  {
+    id: "nvidia/nemotron-3.5-lightning-30b-a3b",
+    name: "Nemotron 3.5 Lightning 30B",
+    reasoning: true,
+    vision: false,
+    contextWindow: 256_000,
+    maxTokens: 16384,
+  },
+  {
+    id: "nvidia/nemotron-3.5-bolt-e4b",
+    name: "Nemotron 3.5 Bolt E4B",
+    reasoning: true,
+    vision: false,
+    contextWindow: 128_000,
+    maxTokens: 16384,
+  },
+  {
+    id: "z-ai/glm-5-3-flash",
+    name: "GLM 5.3 Flash",
+    reasoning: true,
+    vision: true,
+    contextWindow: 200_000,
+    maxTokens: 16384,
+  },
+  {
+    id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    name: "Nemotron 3 Nano Omni 30B",
+    reasoning: true,
+    vision: true,
+    contextWindow: 128_000,
+    maxTokens: 16384,
+  },
+];
 
 interface OllamaModel {
   name: string;
@@ -680,6 +790,81 @@ async function buildLlamaCloudProvider(apiKey: string): Promise<ProviderConfig> 
   };
 }
 
+function nvidiaNimDefinition(
+  id: string,
+  meta?: (typeof NVIDIA_NIM_MODEL_CATALOG)[number],
+): ModelDefinitionConfig {
+  const lower = id.toLowerCase();
+  const known = meta ?? NVIDIA_NIM_MODEL_CATALOG.find((m) => m.id === id);
+  const vision =
+    known?.vision ?? (/(?:^|[-_/])(vl|vlm|vision|omni)(?:$|[-_/])/i.test(lower) || false);
+  const reasoning =
+    known?.reasoning ?? /(reason|thinking|nemotron-3|r1|kimi-k3|glm-5)/i.test(lower);
+  return {
+    id,
+    name: known?.name ?? id,
+    api: "openai-completions",
+    reasoning,
+    input: vision ? ["text", "image"] : ["text"],
+    cost: NVIDIA_NIM_DEFAULT_COST,
+    contextWindow: known?.contextWindow ?? NVIDIA_NIM_DEFAULT_CONTEXT_WINDOW,
+    maxTokens: known?.maxTokens ?? NVIDIA_NIM_DEFAULT_MAX_TOKENS,
+    compat: NVIDIA_NIM_COMPAT,
+  };
+}
+
+async function discoverNvidiaNimModels(apiKey: string): Promise<ModelDefinitionConfig[]> {
+  if (process.env.VITEST || process.env.NODE_ENV === "test") {
+    return [];
+  }
+  try {
+    const response = await fetch(`${NVIDIA_NIM_BASE_URL}/models`, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (response.ok) {
+      const data = (await response.json()) as { data?: Array<{ id?: string }> };
+      const liveIds = (data.data ?? [])
+        .map((m) => m.id)
+        .filter((x): x is string => typeof x === "string" && x.length > 0 && !NVIDIA_NIM_NON_CHAT_RE.test(x));
+      if (liveIds.length > 0) {
+        const seen = new Set<string>();
+        const ordered: ModelDefinitionConfig[] = [];
+        // Float curated catalog models that are live (or known hosted) to the top.
+        for (const meta of NVIDIA_NIM_MODEL_CATALOG) {
+          if (liveIds.includes(meta.id) && !seen.has(meta.id)) {
+            seen.add(meta.id);
+            ordered.push(nvidiaNimDefinition(meta.id, meta));
+          }
+        }
+        for (const id of liveIds) {
+          if (seen.has(id)) continue;
+          seen.add(id);
+          ordered.push(nvidiaNimDefinition(id));
+        }
+        return ordered;
+      }
+    }
+  } catch {
+    // fall through to curated catalog
+  }
+  return NVIDIA_NIM_MODEL_CATALOG.map((m) => nvidiaNimDefinition(m.id, m));
+}
+
+async function buildNvidiaNimProvider(apiKey: string): Promise<ProviderConfig> {
+  const discovered = await discoverNvidiaNimModels(apiKey);
+  const idx = discovered.findIndex((m) => m.id === NVIDIA_NIM_DEFAULT_MODEL_ID);
+  const models =
+    idx > 0
+      ? [discovered[idx], ...discovered.slice(0, idx), ...discovered.slice(idx + 1)]
+      : discovered;
+  return {
+    baseUrl: NVIDIA_NIM_BASE_URL,
+    api: "openai-completions",
+    models,
+  };
+}
+
 export async function resolveImplicitProviders(params: {
   agentDir: string;
   config?: InfinibotConfig;
@@ -788,6 +973,23 @@ export async function resolveImplicitProviders(params: {
     if (rawKey) {
       const llamaProvider = await buildLlamaCloudProvider(rawKey);
       providers.llamacloud = { ...llamaProvider, apiKey: llamaCloudApiKeyField };
+    }
+  }
+
+  // NVIDIA NIM (build.nvidia.com) — registers only when a key is present.
+  // Same env-var-name-vs-secret persistence rule as the providers above.
+  const nvidiaNimResolved = resolveEnvApiKey("nvidia-nim");
+  const nvidiaNimEnvVar = nvidiaNimResolved ? resolveEnvApiKeyVarName("nvidia-nim") : undefined;
+  const nvidiaNimProfileKey = resolveApiKeyFromProfiles({
+    provider: "nvidia-nim",
+    store: authStore,
+  });
+  const nvidiaNimApiKeyField = nvidiaNimEnvVar ?? nvidiaNimProfileKey;
+  if (nvidiaNimApiKeyField) {
+    const rawKey = nvidiaNimResolved?.apiKey ?? nvidiaNimProfileKey ?? "";
+    if (rawKey) {
+      const nvidiaProvider = await buildNvidiaNimProvider(rawKey);
+      providers["nvidia-nim"] = { ...nvidiaProvider, apiKey: nvidiaNimApiKeyField };
     }
   }
 

@@ -36,6 +36,7 @@ export const PROVIDER_ENV_KEYS: Record<string, string> = {
   cerebras: "CEREBRAS_API_KEY",
   zai: "ZAI_API_KEY",
   llamacloud: "LLAMACLOUD_API_KEY",
+  "nvidia-nim": "NVIDIA_API_KEY",
   "ollama-cloud": "OLLAMA_CLOUD_API_KEY",
   // Media + voice
   replicate: "REPLICATE_API_TOKEN",

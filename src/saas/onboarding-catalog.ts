@@ -229,6 +229,21 @@ const EXTRAS: Record<string, ProviderExtras> = {
     },
     defaultModels: ["Llama-4-Maverick-17B-128E-Instruct-FP8"],
   },
+  "nvidia-nim": {
+    keyHint: "nvapi-…",
+    signupUrl: "https://build.nvidia.com/settings/api-keys",
+    check: {
+      kind: "get",
+      url: "https://integrate.api.nvidia.com/v1/models",
+      headers: bearer,
+      countField: "data",
+    },
+    defaultModels: [
+      "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "nvidia/nemotron-3-ultra-550b-a55b",
+      "nvidia/nemotron-3.5-lightning-30b-a3b",
+    ],
+  },
   "ollama-cloud": {
     keyHint: "Ollama API key",
     signupUrl: "https://ollama.com/settings/keys",

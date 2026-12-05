@@ -89,6 +89,11 @@ const RUNTIME: Record<string, Runtime> = {
     api: "openai-completions",
     defaultModel: "Llama-4-Maverick-17B-128E-Instruct-FP8",
   },
+  "nvidia-nim": {
+    baseUrl: "https://integrate.api.nvidia.com/v1",
+    api: "openai-completions",
+    defaultModel: "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  },
   ollama: {
     baseUrl: "http://localhost:11434",
     api: "openai-completions",
