@@ -139,6 +139,8 @@ export type PluginAppearanceSummary = {
 export const FIRST_PARTY_PAGES: Readonly<Record<string, Tab>> = {
   whiteboard: "whiteboard",
   "monsoon-studio": "monsoon-studio",
+  "ica-studio": "ica-studio",
+  "elana-studio": "elana-studio",
   inficode: "inficode",
   robovoice: "robovoice",
   "products-catalog": "products",

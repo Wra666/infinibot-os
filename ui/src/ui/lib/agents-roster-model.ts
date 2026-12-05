@@ -376,6 +376,7 @@ export interface AgentGroup {
  */
 export function classifyAgent(a: RosterAgentInput & { virtual?: boolean }): AgentGroup {
   if (a.plugin) return { kind: "plugin", key: `plugin:${a.plugin}`, label: prettyId(a.plugin) };
+  if (a.id.startsWith("elana-")) return { kind: "plugin", key: "plugin:elana", label: "Elana" };
   if (a.type === "cli" || a.virtual) return { kind: "cli", key: "cli", label: "CLI coders" };
   if (a.seedVersion || a.isDefault || a.id === "main") {
     return { kind: "core", key: "core", label: "Core roster" };

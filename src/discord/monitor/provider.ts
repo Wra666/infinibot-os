@@ -42,6 +42,7 @@ import {
 } from "./native-command.js";
 import { createCommunityComponents } from "./community-components.js";
 import { createExecApprovalButton, DiscordExecApprovalHandler } from "./exec-approvals.js";
+import { createUnifiedApprovalButton } from "../../approvals/discord-approvals.js";
 
 export type MonitorDiscordOpts = {
   token?: string;
@@ -460,6 +461,8 @@ export async function monitorDiscordProvider(opts: MonitorDiscordOpts = {}) {
   // Community-manager buttons/selects (`cm:` / `cmsel:`), published on the
   // community event bus (src/discord/community-events.ts).
   components.push(...createCommunityComponents(account.accountId));
+  // Unified approval registry buttons (`apv:id=...;action=approve|deny`).
+  components.push(createUnifiedApprovalButton({ getConfig: () => loadConfig() }));
 
   const client = new Client(
     {

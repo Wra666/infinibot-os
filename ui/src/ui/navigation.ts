@@ -88,6 +88,7 @@ export type Tab =
   | "whiteboard"
   | "monsoon-studio"
   | "ica-studio"
+  | "elana-studio"
   | "browser"
   | "setup"
   | "federation"
@@ -684,6 +685,7 @@ export const TAB_PATHS: Record<Exclude<Tab, LegacyUnroutableTab>, string> = {
   whiteboard: "/whiteboard",
   "monsoon-studio": "/product-studio",
   "ica-studio": "/ica-studio",
+  "elana-studio": "/elana-studio",
   browser: "/browser",
   setup: "/setup",
   federation: "/federation",
@@ -1161,6 +1163,8 @@ export function iconForTab(tab: Tab): IconName {
       return "book";
     case "ica-studio":
       return "sparkles";
+    case "elana-studio":
+      return "sparkles";
     case "browser":
       return "globe";
     case "setup":
@@ -1459,6 +1463,8 @@ function titleForTabEn(tab: Tab) {
       return "Product Studio";
     case "ica-studio":
       return "Ica Studio";
+    case "elana-studio":
+      return "Elana Studio";
     case "browser":
       return "Browser";
     case "setup":
@@ -1756,6 +1762,8 @@ function subtitleForTabEn(tab: Tab) {
       return "Design ebooks, guides, reports and microsites with agents, then render verified PDF and HTML.";
     case "ica-studio":
       return "Local Forge Neo still studio with LoRA browser, booru tags, canvas, and session panel.";
+    case "elana-studio":
+      return "Unified @elanawrld Command Center: Production Queue, Visual Gallery, 6-Gate Needs You approvals, and IG Analytics.";
     case "browser":
       return "Embedded Chromium browser with persistent cookies and session context for web automation.";
     case "setup":

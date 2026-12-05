@@ -36,10 +36,26 @@ const TelegramApprovalsSchema = z
   .strict()
   .optional();
 
+const DiscordApprovalsSchema = z
+  .object({
+    enabled: z.boolean().optional(),
+    channelId: z.string().optional(),
+    operatorIds: z.array(z.union([z.string(), z.number()])).optional(),
+    accountId: z.string().optional(),
+    sources: z.array(z.string()).optional(),
+    minRisk: z
+      .union([z.literal("low"), z.literal("medium"), z.literal("high"), z.literal("critical")])
+      .optional(),
+    reminderHours: z.number().min(0).optional(),
+  })
+  .strict()
+  .optional();
+
 export const ApprovalsSchema = z
   .object({
     exec: ExecApprovalForwardingSchema,
     telegram: TelegramApprovalsSchema,
+    discord: DiscordApprovalsSchema,
     checkpointTimeoutMinutes: z.number().positive().optional(),
   })
   .strict()

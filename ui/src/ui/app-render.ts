@@ -184,6 +184,7 @@ import {
   loadWhiteboardPlugin,
   loadMonsoonStudioPlugin,
   loadIcaStudioPlugin,
+  loadElanaStudioPlugin,
   lazyWorkflows,
   lazyWorkspace,
   loadContentIntel,
@@ -2932,6 +2933,12 @@ export function renderApp(state: AppViewState) {
       ? isTabAvailable("ica-studio")
         ? (() => { loadIcaStudioPlugin(); return html`<div class="plugin-scope" data-plugin-scope=${pluginScopeOfTab("ica-studio") ?? "ica-studio"}><ica-studio-view .client=${state.client}></ica-studio-view></div>`; })()
         : renderPluginDisabledPage(state, "ica-studio")
+      : nothing}
+
+        ${view === "elana-studio"
+      ? isTabAvailable("elana-studio")
+        ? (() => { loadElanaStudioPlugin(); return html`<div class="plugin-scope" data-plugin-scope=${pluginScopeOfTab("elana-studio") ?? "elana-studio"}><elana-studio-view .client=${state.client}></elana-studio-view></div>`; })()
+        : renderPluginDisabledPage(state, "elana-studio")
       : nothing}
 
         ${view === "projects" && state.client

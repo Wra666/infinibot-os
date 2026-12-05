@@ -85,6 +85,11 @@ export interface ApprovalTelegramMessage {
   digestId?: string;
 }
 
+export interface ApprovalDiscordMessage {
+  channelId: string;
+  messageId: string;
+}
+
 export interface ApprovalRecord {
   id: string;
   source: ApprovalSource;
@@ -119,6 +124,8 @@ export interface ApprovalRecord {
   resumable: boolean;
   /** Telegram messages that render this request (edited on resolve). */
   telegram?: ApprovalTelegramMessage[];
+  /** Discord messages that render this request (edited on resolve). */
+  discord?: ApprovalDiscordMessage[];
   /**
    * Who may APPROVE (deny is always allowed — it is the safe direction).
    * Persisted so the rule survives a restart. Absent = legacy behaviour.
@@ -148,7 +155,7 @@ export interface ApprovalResolverPolicy {
    * (operator-checked), "ui" = an interactive UI/webchat WebSocket client.
    * Agents (backend/cli/MCP clients, chat) never qualify.
    */
-  approveVia: Array<"telegram" | "ui">;
+  approveVia: Array<"telegram" | "discord" | "ui">;
   /**
    * SaaS: only the tenant's owner, authenticated with Clerk into this
    * tenant, may approve from the UI.
@@ -161,7 +168,7 @@ export interface ApprovalResolverPolicy {
  * taken from request params). `kind` says which code path resolved it.
  */
 export interface ApprovalActor {
-  kind: "telegram-callback" | "rpc" | "system" | "in-process";
+  kind: "telegram-callback" | "discord-component" | "rpc" | "system" | "in-process";
   clientMode?: string;
   authMethod?: string;
   saasTenantId?: string;
@@ -225,6 +232,9 @@ export function approvalActorRejection(
   if (actor.kind === "telegram-callback") {
     return policy.approveVia.includes("telegram") ? null : "Telegram cannot approve this request";
   }
+  if (actor.kind === "discord-component") {
+    return policy.approveVia.includes("discord") ? null : "Discord cannot approve this request";
+  }
   if (actor.kind !== "rpc") return "only a person can approve this request";
   if (!policy.approveVia.includes("ui")) return "the web UI cannot approve this request";
   if (!INTERACTIVE_MODES.has(String(actor.clientMode ?? ""))) {
@@ -266,17 +276,21 @@ interface InMemory {
   now: () => number;
 }
 
-const state: InMemory = {
-  records: new Map(),
-  timers: new Map(),
-  onResolve: new Map(),
-  waiters: new Map(),
-  listeners: new Set(),
-  loaded: false,
-  dir: null,
-  persist: true,
-  now: () => Date.now(),
-};
+const REGISTRY_STATE_SYMBOL = Symbol.for("infinibot.approvalRegistry.state");
+const globalStore = globalThis as unknown as Record<symbol, InMemory | undefined>;
+const state: InMemory =
+  globalStore[REGISTRY_STATE_SYMBOL] ??
+  (globalStore[REGISTRY_STATE_SYMBOL] = {
+    records: new Map(),
+    timers: new Map(),
+    onResolve: new Map(),
+    waiters: new Map(),
+    listeners: new Set(),
+    loaded: false,
+    dir: null,
+    persist: true,
+    now: () => Date.now(),
+  });
 
 function storeDir(): string {
   if (state.dir) return state.dir;
@@ -644,6 +658,18 @@ export function attachTelegramMessage(id: string, msg: ApprovalTelegramMessage):
     list.push(msg);
   }
   rec.telegram = list;
+  save();
+}
+
+/** Record Discord delivery metadata for later in-place edits. */
+export function attachDiscordMessage(id: string, msg: ApprovalDiscordMessage): void {
+  const rec = state.records.get(id);
+  if (!rec) return;
+  const list = rec.discord ?? [];
+  if (!list.some((m) => m.channelId === msg.channelId && m.messageId === msg.messageId)) {
+    list.push(msg);
+  }
+  rec.discord = list;
   save();
 }
 

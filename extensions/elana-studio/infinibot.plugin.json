@@ -1,0 +1,160 @@
+{
+  "manifestVersion": 2,
+  "id": "elana-studio",
+  "name": "Elana Studio",
+  "version": "2026.12.5",
+  "minHostVersion": "2026.6.30",
+  "publisher": "ica",
+  "license": "FSL-1.1-ALv2",
+  "description": "Unified @elanawrld Command Center (Production Queue, Visual Gallery, 6-Gate Needs You Approvals, IG Analytics) plus gated Higgsfield/FFmpeg/Notion bridges.",
+  "listing": {
+    "tagline": "Run your entire @elanawrld production queue, visual gallery, and approvals natively inside InfiniBot (desktop + tablet over Tailscale).",
+    "description": "**Elana Studio** brings your Production Queue, Visual Gallery (stills, 4:5 carousels, 480p & upscaled clips), 6-gate \"Needs You\" approvals, and IG Analytics natively inside InfiniBot.\n\n- **Tablet + Tailscale ready**: streams public stills and Range-capable MP4 clips directly over InfiniBot gateway `:18789`.\n- **Hard approval & budget gates**: refuses Higgsfield spend without a 0-credit live preflight, 350 cr/week cap check, Prompt Vault validation, and a verified unused ApprovalRegistry ID.\n- **Zero NSFW leakage**: rejects `_patreon-nsfw` paths and Patreon-only rows on every cloud bridge and public media route.",
+    "category": "apps",
+    "tags": [
+      "elana",
+      "higgsfield",
+      "notion",
+      "ffmpeg",
+      "production",
+      "gallery"
+    ],
+    "publisher": {
+      "name": "Ica"
+    }
+  },
+  "engines": {
+    "infinibot-plugin-api": "^2.0.0"
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "weeklyCreditBudget": {
+        "type": "number",
+        "default": 350,
+        "minimum": 1,
+        "description": "Weekly Higgsfield credit budget cap."
+      },
+      "publicQueueRoot": {
+        "type": "string",
+        "default": "H:\\My Drive\\Elana\\queue",
+        "description": "Local Google Drive mirror root for public Elana queue folders."
+      },
+      "publicOutputRoot": {
+        "type": "string",
+        "default": "C:\\forgemcp\\output",
+        "description": "Local Forge output root for public ELQ items (excluding _patreon-nsfw)."
+      },
+      "readyRoot": {
+        "type": "string",
+        "default": "H:\\My Drive\\Elana\\ready",
+        "description": "Local Drive mirror for ready-to-post reel reserve."
+      },
+      "analyticsRoot": {
+        "type": "string",
+        "default": "H:\\My Drive\\Elana\\analytics\\instagram",
+        "description": "Read-only local mirror of daily IG Apps Script CSV snapshots."
+      },
+      "notionQueueDbId": {
+        "type": "string",
+        "default": "41ca81b7-058a-81ea-a137-fb4b60486047",
+        "description": "Notion Queue database ID."
+      },
+      "notionCharactersDbId": {
+        "type": "string",
+        "default": "4a6aec7a-4fb2-493e-9016-d06da1a37a5c",
+        "description": "Notion Elana Characters database ID."
+      },
+      "notionInboxDbId": {
+        "type": "string",
+        "default": "41ca81b7-058a-81b9-bd6e-f96b70c9209f",
+        "description": "Notion Inbox database ID for sync-failure alerts."
+      },
+      "defaultTopazFps": {
+        "type": "number",
+        "default": 60,
+        "description": "Default Topaz FPS boost tier (60 or 120)."
+      }
+    }
+  },
+  "contributes": {
+    "nav": [
+      {
+        "tab": "elana-studio",
+        "label": "Elana Studio",
+        "icon": "sparkles",
+        "group": "Work"
+      }
+    ],
+    "pages": [
+      {
+        "tab": "elana-studio",
+        "route": "/elana-studio",
+        "builtin": "elana-studio",
+        "title": "Elana Studio"
+      }
+    ],
+    "rpc": [
+      { "method": "elana-studio.overview", "scope": "read" },
+      { "method": "elana-studio.decide", "scope": "write" },
+      { "method": "elana-studio.clip.qc", "scope": "read" },
+      { "method": "elana-studio.preflight", "scope": "read" },
+      { "method": "elana-studio.status", "scope": "read" },
+      { "method": "elana-studio.queue.list", "scope": "read" },
+      { "method": "elana-studio.characters.list", "scope": "read" },
+      { "method": "elana-studio.approval.push", "scope": "write" },
+      { "method": "elana-studio.batch.go", "scope": "write" },
+      { "method": "elana-studio.credits.resume", "scope": "write" }
+    ],
+    "tools": [
+      { "name": "elana_higgsfield_status", "trust": "read" },
+      { "name": "elana_higgsfield_preflight", "trust": "read" },
+      { "name": "elana_higgsfield_animate_480p", "trust": "write" },
+      { "name": "elana_higgsfield_upscale_topaz", "trust": "write" },
+      { "name": "elana_clip_qc", "trust": "read" },
+      { "name": "elana_notion_queue_list", "trust": "read" },
+      { "name": "elana_notion_queue_update", "trust": "write" },
+      { "name": "elana_notion_characters_list", "trust": "read" },
+      { "name": "elana_request_approval", "trust": "write" },
+      { "name": "elana_batch_go_summary", "trust": "read" }
+    ],
+    "http": [
+      "/plugins/elana-studio/media"
+    ],
+    "services": [],
+    "agents": [],
+    "panels": [],
+    "mapRoom": {
+      "title": "Elana Studio",
+      "theme": "content-lab",
+      "size": "M",
+      "placement": "east"
+    }
+  },
+  "permissions": {
+    "network": [
+      "api.notion.com (Notion Queue and Characters sync)",
+      "Higgsfield CLI (public stills only, approval-gated)"
+    ],
+    "fs": [
+      "H:\\My Drive\\Elana\\queue (public stills and clips)",
+      "H:\\My Drive\\Elana\\ready (ready reel reserve count)",
+      "H:\\My Drive\\Elana\\analytics\\instagram (read-only IG CSVs)",
+      "C:\\forgemcp\\output (public ELQ folders only, _patreon-nsfw hard-denied)"
+    ],
+    "exec": true,
+    "secrets": [],
+    "channels": [],
+    "credits": true
+  },
+  "appearance": {
+    "accent": "token:primary",
+    "tint": "token:primary",
+    "tintStrength": 0.05,
+    "density": "comfortable",
+    "fontScale": 1,
+    "icon": "sparkles",
+    "monogram": "ES"
+  }
+}

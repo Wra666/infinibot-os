@@ -1,0 +1,13 @@
+{
+  "name": "@infinibot/elana-studio",
+  "version": "2026.12.5",
+  "type": "module",
+  "private": true,
+  "description": "Gated Higgsfield Seedance 2.5 / Topaz bridge, local ffmpeg motion QC, and safe append-only Notion bridge for @elanawrld inside InfiniBot.",
+  "license": "FSL-1.1-ALv2",
+  "infinibot": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

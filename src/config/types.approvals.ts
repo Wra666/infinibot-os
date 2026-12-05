@@ -50,9 +50,34 @@ export type TelegramApprovalsConfig = {
   minIntervalMs?: number;
 };
 
+/**
+ * Discord delivery for the unified approval registry
+ * (src/autonomy/approval-registry.ts -> src/approvals/discord-approvals.ts).
+ */
+export type DiscordApprovalsConfig = {
+  /** Default: on whenever a Discord bot token and operator id are configured. Set false to disable. */
+  enabled?: boolean;
+  /** Target channel ("channel:<id>") or DM ("user:<id>"). Default: DM to operatorIds[0]. */
+  channelId?: string;
+  /**
+   * Discord user IDs whose button taps count. Default: channels.discord.dm.allowFrom
+   * and channels.discord.execApprovals.approvers. Empty -> fail closed.
+   */
+  operatorIds?: Array<string | number>;
+  /** Discord account to send with (multi-account installs). */
+  accountId?: string;
+  /** Only deliver these sources (subagent-checkpoint, exec, tool-gate, orchestrator, autopilot, custom). */
+  sources?: string[];
+  /** Only deliver requests at or above this risk. Default: low (everything). */
+  minRisk?: "low" | "medium" | "high" | "critical";
+  /** Hours before sending one pending reminder (0 disables). Default: 12. Never auto-approves. */
+  reminderHours?: number;
+};
+
 export type ApprovalsConfig = {
   exec?: ExecApprovalForwardingConfig;
   telegram?: TelegramApprovalsConfig;
+  discord?: DiscordApprovalsConfig;
   /** Expiry for gated sub-agent check-ins (expiry = stop). Default 30. */
   checkpointTimeoutMinutes?: number;
 };

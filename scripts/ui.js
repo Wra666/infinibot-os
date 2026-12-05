@@ -50,8 +50,14 @@ function resolveRunner() {
   return null;
 }
 
+function quoteWinArg(arg) {
+  return process.platform === "win32" && arg.includes(" ") && !arg.startsWith('"')
+    ? `"${arg}"`
+    : arg;
+}
+
 function run(cmd, args) {
-  const child = spawn(cmd, args, {
+  const child = spawn(quoteWinArg(cmd), args.map(quoteWinArg), {
     cwd: uiDir,
     stdio: "inherit",
     env: process.env,
@@ -64,7 +70,7 @@ function run(cmd, args) {
 }
 
 function runSync(cmd, args, envOverride) {
-  const result = spawnSync(cmd, args, {
+  const result = spawnSync(quoteWinArg(cmd), args.map(quoteWinArg), {
     cwd: uiDir,
     stdio: "inherit",
     env: envOverride ?? process.env,

@@ -1038,6 +1038,8 @@ export async function startGatewayServer(
       await import("../autonomy/approval-registry.js");
     const { installTelegramApprovals } = await import("../approvals/telegram-approvals.js");
     installTelegramApprovals();
+    const { installDiscordApprovals } = await import("../approvals/discord-approvals.js");
+    installDiscordApprovals();
     // Phone push for each new request, deep-linked to infinibot://approvals/<id>.
     const { installApprovalPush } = await import("../approvals/push-approvals.js");
     installApprovalPush();
