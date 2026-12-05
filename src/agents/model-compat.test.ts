@@ -41,4 +41,20 @@ describe("normalizeModelCompat", () => {
     const normalized = normalizeModelCompat(model);
     expect(normalized.compat?.supportsDeveloperRole).toBe(false);
   });
+
+  it("normalizes NIM compat flags for nvidia-nim models", () => {
+    const model = {
+      ...baseModel(),
+      id: "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      provider: "nvidia-nim",
+      baseUrl: "https://integrate.api.nvidia.com/v1",
+    };
+    delete (model as { compat?: unknown }).compat;
+    const normalized = normalizeModelCompat(model);
+    expect(normalized.compat).toEqual({
+      supportsStore: false,
+      supportsDeveloperRole: false,
+      maxTokensField: "max_tokens",
+    });
+  });
 });

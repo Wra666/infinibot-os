@@ -82,6 +82,13 @@ export const KNOWN_PROVIDERS = [
     category: "model",
   },
   {
+    id: "nvidia-nim",
+    label: "NVIDIA NIM (Build)",
+    icon: "🟢",
+    envKey: "NVIDIA_API_KEY",
+    category: "model",
+  },
+  {
     id: "ollama-cloud",
     label: "Ollama Cloud (Turbo)",
     icon: "☁️",

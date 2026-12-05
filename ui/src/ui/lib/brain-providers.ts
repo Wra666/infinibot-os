@@ -9,7 +9,10 @@
  *
  * `featured` providers are shown as cards; the rest sit under "More providers".
  */
-import { OLLAMA_CLOUD_DEFAULT_MODEL_ID } from "../../../../src/agents/provider-model-defaults.js";
+import {
+  NVIDIA_NIM_DEFAULT_MODEL_ID,
+  OLLAMA_CLOUD_DEFAULT_MODEL_ID,
+} from "../../../../src/agents/provider-model-defaults.js";
 import {
   ONBOARDING_PROVIDERS,
   onboardingProviderTitle,
@@ -55,6 +58,12 @@ const OVERRIDES: Record<string, Partial<Pick<BrainProvider, "label" | "sub" | "m
   // No fixed model: the live list picks the newest GA Flash (gemini-2.0-flash was retired).
   google: { label: "Google", sub: "Gemini, has a free tier", model: "", placeholder: "AIza…" },
   groq: { sub: "Very fast open models, free tier", model: "llama-3.3-70b-versatile", placeholder: "gsk_…" },
+  "nvidia-nim": {
+    label: "NVIDIA NIM",
+    sub: "Free hosted Nemotron, Mistral, Kimi & MiniMax endpoints",
+    model: NVIDIA_NIM_DEFAULT_MODEL_ID,
+    placeholder: "nvapi-…",
+  },
 };
 
 function build(): BrainProvider[] {

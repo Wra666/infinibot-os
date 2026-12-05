@@ -166,6 +166,9 @@ export async function fetchModelsFor(
     case "llamacloud":
     case "llama-cloud":
       return fetchLlamaCloud(input);
+    case "nvidia-nim":
+    case "nvidia":
+      return fetchNvidiaNim(input);
     case "groq":
       return fetchOpenAICompat("Groq", "https://api.groq.com/openai/v1/models", input.apiKey);
     case "together":
@@ -227,6 +230,12 @@ async function pingProvider(provider: string, input: FetchInput): Promise<boolea
     case "llama-cloud":
       if (!input.apiKey) return false;
       return probe("https://api.llama.com/compat/v1/models", {
+        Authorization: `Bearer ${input.apiKey}`,
+      });
+    case "nvidia-nim":
+    case "nvidia":
+      if (!input.apiKey) return false;
+      return probe("https://integrate.api.nvidia.com/v1/models", {
         Authorization: `Bearer ${input.apiKey}`,
       });
     case "groq":
@@ -461,6 +470,112 @@ async function fetchLlamaCloud(input: FetchInput): Promise<DiscoveredModel[]> {
   return LLAMACLOUD_FALLBACK;
 }
 
+// ─── NVIDIA NIM (build.nvidia.com) ──────────────────────────────────────
+
+const NVIDIA_NIM_FALLBACK: DiscoveredModel[] = [
+  {
+    id: "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    label: "Nemotron 3.5 Super VL 120B",
+    contextWindow: 1_000_000,
+    toolUse: true,
+    family: "vision",
+  },
+  {
+    id: "nvidia/nemotron-3-ultra-550b-a55b",
+    label: "Nemotron 3 Ultra 550B",
+    contextWindow: 1_000_000,
+    toolUse: true,
+  },
+  {
+    id: "minimaxai/minimax-m3.1-flash",
+    label: "MiniMax M3.1 Flash",
+    contextWindow: 200_000,
+    toolUse: true,
+    family: "vision",
+  },
+  {
+    id: "mistralai/mistral-large-4-1t-a52b",
+    label: "Mistral Large 4 1T",
+    contextWindow: 256_000,
+    toolUse: true,
+    family: "vision",
+  },
+  {
+    id: "moonshotai/kimi-k3_1-pro",
+    label: "Kimi K3.1 Pro",
+    contextWindow: 1_000_000,
+    toolUse: true,
+  },
+  {
+    id: "nvidia/nemotron-3.5-lightning-30b-a3b",
+    label: "Nemotron 3.5 Lightning 30B",
+    contextWindow: 256_000,
+    toolUse: true,
+  },
+  {
+    id: "nvidia/nemotron-3.5-bolt-e4b",
+    label: "Nemotron 3.5 Bolt E4B",
+    contextWindow: 128_000,
+    toolUse: true,
+  },
+  {
+    id: "z-ai/glm-5-3-flash",
+    label: "GLM 5.3 Flash",
+    contextWindow: 200_000,
+    toolUse: true,
+    family: "vision",
+  },
+  {
+    id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    label: "Nemotron 3 Nano Omni 30B",
+    contextWindow: 128_000,
+    toolUse: true,
+    family: "vision",
+  },
+];
+
+async function fetchNvidiaNim(input: FetchInput): Promise<DiscoveredModel[]> {
+  if (!input.apiKey) {
+    return NVIDIA_NIM_FALLBACK;
+  }
+  const res = await fetch("https://integrate.api.nvidia.com/v1/models", {
+    headers: { Authorization: `Bearer ${input.apiKey}` },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`NVIDIA NIM ${res.status}: ${providerErrorText(text) || res.statusText}`);
+  }
+  const body = (await res.json()) as { data?: Array<{ id?: string }> };
+  const byId = new Map(NVIDIA_NIM_FALLBACK.map((m) => [m.id, m]));
+  const liveIds = (body.data ?? [])
+    .map((m) => m.id)
+    .filter((id): id is string => typeof id === "string" && id.length > 0);
+  if (!liveIds.length) return NVIDIA_NIM_FALLBACK;
+  const seen = new Set<string>();
+  const ordered: DiscoveredModel[] = [];
+  for (const curated of NVIDIA_NIM_FALLBACK) {
+    if (liveIds.includes(curated.id)) {
+      seen.add(curated.id);
+      ordered.push(curated);
+    }
+  }
+  for (const id of liveIds) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const known = byId.get(id);
+    ordered.push(
+      known ?? {
+        id,
+        label: id,
+        toolUse: true,
+        family: /(?:^|[-_/])(vl|vlm|vision|omni)(?:$|[-_/])/i.test(id) ? "vision" : undefined,
+      },
+    );
+  }
+  return ordered;
+}
+
 // ─── Ollama (local) ─────────────────────────────────────────────────────
 
 async function fetchOllama(input: FetchInput): Promise<DiscoveredModel[]> {
@@ -660,6 +775,8 @@ const OPENAI_COMPAT_CHAT_BASE: Record<string, string> = {
   zai: "https://api.z.ai/api/paas/v4",
   llamacloud: "https://api.llama.com/compat/v1",
   "llama-cloud": "https://api.llama.com/compat/v1",
+  "nvidia-nim": "https://integrate.api.nvidia.com/v1",
+  nvidia: "https://integrate.api.nvidia.com/v1",
   cohere: "https://api.cohere.ai/compatibility/v1",
   perplexity: "https://api.perplexity.ai",
 };
@@ -678,6 +795,8 @@ const PROVIDER_LABELS: Record<string, string> = {
   zai: "Z.ai",
   llamacloud: "LlamaCloud",
   "llama-cloud": "LlamaCloud",
+  "nvidia-nim": "NVIDIA NIM",
+  nvidia: "NVIDIA NIM",
   cohere: "Cohere",
   perplexity: "Perplexity",
 };
