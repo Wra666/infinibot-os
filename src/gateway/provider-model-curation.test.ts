@@ -102,6 +102,26 @@ describe("curateModels", () => {
     ]);
     expect(out).toEqual([{ id: "llama-3.3-70b-versatile", free: true }]);
   });
+
+  it("NVIDIA NIM: drops non-chat retrieval/safety/media models and defaults to Nemotron 3.5 Super VL", () => {
+    const out = curateModels("nvidia-nim", [
+      { id: "nvidia/nemotron-3-ultra-550b-a55b" },
+      { id: "nvidia/nemotron-3.5-super-vl-120b-a12b" },
+      { id: "nvidia/nemotron-3_5-embed-8b" },
+      { id: "nvidia/nemotron-3_5-rerank-8b" },
+      { id: "nvidia/nemotron-3.5-parse" },
+      { id: "nvidia/llama-3_1-nemotron-safety-guard-8b-v3" },
+      { id: "nvidia/cosmos3-nano" },
+      { id: "minimaxai/minimax-m3.1-flash" },
+    ]);
+    expect(out.map((m) => m.id)).toEqual([
+      "nvidia/nemotron-3-ultra-550b-a55b",
+      "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "minimaxai/minimax-m3.1-flash",
+    ]);
+    expect(pickDefaultModel("nvidia-nim", out)).toBe("nvidia/nemotron-3.5-super-vl-120b-a12b");
+    expect(pickDefaultModel("nvidia", out)).toBe("nvidia/nemotron-3.5-super-vl-120b-a12b");
+  });
 });
 
 describe("describeTestFailure", () => {

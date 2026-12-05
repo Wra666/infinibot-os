@@ -225,6 +225,7 @@ const PROVIDER_MARKS: Record<string, string> = {
   cerebras: "Cb",
   zai: "Zg",
   llamacloud: "Ll",
+  "nvidia-nim": "Nv",
   "ollama-cloud": "Ol",
   replicate: "Rp",
 };

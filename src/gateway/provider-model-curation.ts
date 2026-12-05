@@ -20,7 +20,10 @@
  *   - Ollama Cloud: the free plan only includes starter credits for an
  *     unpublished set of "starter models", so no per-model Free claim.
  */
-import { RETIRED_MODEL_REPLACEMENTS } from "../agents/provider-model-defaults.js";
+import {
+  NVIDIA_NIM_DEFAULT_MODEL_ID,
+  RETIRED_MODEL_REPLACEMENTS,
+} from "../agents/provider-model-defaults.js";
 
 export interface CuratableModel {
   id: string;
@@ -60,6 +63,8 @@ const NON_CHAT: Record<string, RegExp> = {
   mistral: /(embed|moderation|ocr)/i,
   together: /(embed|rerank|flux|stable-diffusion|whisper|tts|guard)/i,
   fireworks: /(embed|flux|whisper|stable-diffusion)/i,
+  "nvidia-nim":
+    /(embed|rerank|parse|guard|content-safety|whisper|tts|asr|flux|stable-diffusion|paligemma|bevformer|streampetr|sparsedrive|body-pose|studiovoice|\/bnr$|active-speaker|synthetic-video|kumo-|rfd4-|gliner|translate|cosmos|ising-calibration)/i,
 };
 
 /** Never chat models, whoever lists them (OpenRouter re-lists everyone's). */
@@ -73,6 +78,9 @@ function canonical(provider: string): string {
   if (provider === "gemini") return "google";
   if (provider === "grok") return "xai";
   if (provider === "llama-cloud") return "llamacloud";
+  if (provider === "nvidia" || provider === "nvidia-build" || provider === "nim") {
+    return "nvidia-nim";
+  }
   return provider;
 }
 
@@ -157,6 +165,9 @@ export function pickDefaultModel(
       .filter((id) => sonnet.test(id))
       .sort((a, b) => versionOf(b, sonnet) - versionOf(a, sonnet))[0];
     if (best) return best;
+  }
+  if (provider === "nvidia-nim" && ids.includes(NVIDIA_NIM_DEFAULT_MODEL_ID)) {
+    return NVIDIA_NIM_DEFAULT_MODEL_ID;
   }
   return ids[0];
 }

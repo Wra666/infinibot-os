@@ -10,9 +10,13 @@
  */
 export const OLLAMA_CLOUD_DEFAULT_MODEL_ID = "gpt-oss:120b";
 
+/** NVIDIA NIM (build.nvidia.com) default hosted serverless model. */
+export const NVIDIA_NIM_DEFAULT_MODEL_ID = "nvidia/nemotron-3.5-super-vl-120b-a12b";
+
 /** Provider id → the model to heal onto when a configured model is unavailable. */
 export const PROVIDER_DEFAULT_MODEL_IDS: Readonly<Record<string, string>> = {
   "ollama-cloud": OLLAMA_CLOUD_DEFAULT_MODEL_ID,
+  "nvidia-nim": NVIDIA_NIM_DEFAULT_MODEL_ID,
 };
 
 /**
